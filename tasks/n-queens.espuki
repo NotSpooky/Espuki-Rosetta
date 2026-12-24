@@ -1,0 +1,68 @@
+# https://rosettacode.org/wiki/N-queens_problem
+#
+# Place 8 queens on a chessboard so that none attacks another one, and do the same for N queens on a board of N by N
+# squares. The program shows the first solution for 8 queens, and how many solutions each size from 1 to 10 has.
+
+import "algorithms" only [{sum of _}].
+
+# A board where no queen attacks another one, since these constructors are the only way to make one. Each row from the
+# top has one queen, and the columns of the queens start with the one of the last row.
+Struct [$size Integer, $columns (List of Integer)] made by [
+  core {empty board of size Integer $size} Board {Board [$size size, $columns []]},
+  # The board with a queen in a column of the next row, unless another queen attacks that square.
+  core {Board $board with the next queen in column Integer $column} Board? {
+    assert ((column at least 0) and (column less than (board $size))) because "The queen has to be on the board.".
+    (board $columns) numbered; any {
+      _ → queen.
+      absolute value of ((queen $item) minus column)! → columnsApart.
+      (columnsApart equals 0) or (columnsApart equals ((queen $index) plus 1)!)
+    } → attacked.
+    attacked match [
+      $true {nothing},
+      $false {Board [$size (board $size), $columns ([column] followed by (board $columns))]}
+    ]
+  }
+] → Board.
+
+core {Board $board is full} Boolean {(length of (board $columns)) equals ((NaturalNumber of (board $size))!)}.
+
+# The boards with one more queen in the next row, from left to right.
+core {next boards of Board $board} (List of Board) {
+  (0 until (board $size)) map {board with the next queen in column _}; keep {_ match [$none {false}, $some {true}]}; map {_!}
+}.
+
+# The first full board that some boards lead to. A board that leads to none gives its turn to the one after it.
+core {first solution from (List of Board) $boards} Board? {
+  (first of boards) match [
+    $none {nothing},
+    $some {
+      _ → board.
+      (board is full) match [$true {board}, $false {first solution from (next boards of board)}] → (Board?) solution.
+      solution match [$some {_}, $none {first solution from (boards without first 1)}]
+    }
+  ]
+}.
+
+core {count of solutions from Board $board} NaturalNumber {
+  (board is full) match [
+    $true {1},
+    $false {(sum of ((next boards of board) map {count of solutions from _}))!}
+  ]
+}.
+
+core {picture of Board $board} U8String {
+  reversed (board $columns); map {
+    _ → queenColumn.
+    (0 until (board $size)) map {(_ equals queenColumn) match [$true {"Q"}, $false {"."}]}; separated by " "
+  }; separated by "\n"
+}.
+
+core {report for Integer $size and counts up to Integer $largest} TerminalText {
+  empty board of size size; first solution from [_]; match [$none {"No solution."}, $some {picture of _}] → solution.
+  (1 through largest) map {
+    [U8String of _, U8String of (count of solutions from (empty board of size _))] separated by ": "
+  } → counts.
+  TerminalText of (([solution, "\nSolutions for each size:"] followed by counts) separated by "\n")
+}.
+
+shell {main} Nothing {print (report for 8 and counts up to 10)}.

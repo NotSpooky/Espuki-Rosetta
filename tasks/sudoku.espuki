@@ -1,0 +1,131 @@
+# https://rosettacode.org/wiki/Sudoku
+#
+# Fill a Sudoku grid of 9 by 9 cells, some of which have a digit already, so that each row, each column and each box of 3 by
+# 3 cells has the digits from 1 to 9. The program shows a puzzle and its solution.
+
+import "algorithms" only [{chunks of _ by _}].
+
+# The digits of a cell, and the place of a cell from left to right and then from top to bottom.
+core {digit} Type {Bounded [$minimum 1, $maximum 9]}.
+
+core {place} Type {Bounded [$minimum 0, $maximum 80]}.
+
+core {options by place} Type {Map [$key (place), $value (List of (digit))]}.
+
+core {every place} (List of (place)) {(0 through 80) map {((place) of _)!}}.
+
+# Whether two cells are in the same row, column or box, so they cannot have the same digit.
+core {(place) $first and (place) $second share a unit} Boolean {
+  first divided by 9 → firstRow.
+  second divided by 9 → secondRow.
+  remainder of first divided by 9 → firstColumn.
+  remainder of second divided by 9 → secondColumn.
+  ((firstRow divided by 3) equals (secondRow divided by 3)) and ((firstColumn divided by 3) equals (secondColumn divided by 3)) → sameBox.
+  ((firstRow equals secondRow) or (firstColumn equals secondColumn)) or sameBox
+}.
+
+# A grid that follows the rules, since these constructors are the only way to make one. It has its digits, and for each
+# empty cell the digits that its row, its column and its box do not have.
+Struct [$digits (Map [$key (place), $value (digit)]), $options (options by place)] made by [
+  core {empty grid} Grid {
+    (1 through 9) map {((digit) of _)!} → everyDigit.
+    (every place) fold from ((options by place) of []) {(_ $accumulated) with (_ $item) as everyDigit} → options.
+    Grid [$digits [], $options options]
+  },
+  # The grid with one more digit, unless the rules do not allow it in that cell.
+  core {Grid $grid with (digit) $added in (place) $target} Grid? {
+    ((grid $options) at target) match [$none {false}, $some {_ contains added}]; match [
+      $false {nothing},
+      $true {
+        (every place) keep {_ and target share a unit}; fold from ((grid $options) without target) {
+          _ → step.
+          ((step $accumulated) at (step $item)) match [
+            $none {step $accumulated},
+            $some {(step $accumulated) with (step $item) as (_ keep {not (_ equals added)})}
+          ]
+        } → options.
+        Grid [$digits ((grid $digits) with target as added), $options options]
+      }
+    ]
+  }
+] → Grid.
+
+# The first result that a block gives for the items of a list. It does not try the items after that one.
+core {
+  first result for (List of (Type $itemType)) $items of (Block [$input itemType, $result ((Type $resultType)?)]) $attempt
+} resultType? {
+  (first of items) match [
+    $none {nothing},
+    $some {
+      (attempt of _) match [$some {_}, $none {first result for (items without first 1) of attempt}]
+    }
+  ]
+}.
+
+# The first full grid that has the digits of another one. It fills the empty cell with the fewest options first, so a
+# cell without options ends the search of that grid.
+core {solution of Grid $grid} Grid? {
+  (entries of (grid $options)) sorted by {length of (_ $value)}; first of _; match [
+    $none {grid},
+    $some {
+      _ → cell.
+      first result for (cell $value) of {(grid with _ in (cell $key)) match [$none {nothing}, $some {solution of _}]}
+    }
+  ]
+}.
+
+# The digit that a character of a puzzle gives, or nothing for a period, which is an empty cell.
+core {digit in Char $character} (digit)? {
+  (character equals (Char of ".")) match [
+    $true {nothing},
+    $false {((digit) of (Integer from (U8String of character))!)!}
+  ]
+}.
+
+# The grid with the digits of 9 rows, or nothing when they break the rules.
+core {grid of (List of U8String) $rows} Grid? {
+  (rows map {(List of Char) of _}); flattened _ → characters.
+  (characters paired with (every place)) fold from ((Grid?) [$some (empty grid)]) {
+    _ → step.
+    (digit in ((step $item) $first)) match [
+      $none {step $accumulated},
+      $some {
+        _ → given.
+        (step $accumulated) match [$none {nothing}, $some {_ with given in ((step $item) $second)}]
+      }
+    ]
+  }
+}.
+
+core {picture of Grid $grid} U8String {
+  (every place) map {((grid $digits) at _) match [$none {"."}, $some {U8String of _}]}; chunks of _ by 3; map {_ separated by " "} → groups.
+  chunks of groups by 3; map {_ separated by " | "}; chunks of _ by 3; map {_ separated by "\n"}; separated by "\n------+-------+------\n"
+}.
+
+# A hard puzzle by Arto Inkala, which needs a search with many dead ends.
+core {puzzle} (List of U8String) {
+  [
+    "8........",
+    "..36.....",
+    ".7..9.2..",
+    ".5...7...",
+    "....457..",
+    "...1...3.",
+    "..1....68",
+    "..85...1.",
+    ".9....4.."
+  ]
+}.
+
+core {report on (List of U8String) $rows} TerminalText {
+  (grid of rows) match [
+    $none {TerminalText of "The digits of the puzzle break the rules."},
+    $some {
+      _ → start.
+      (solution of start) match [$none {"The puzzle has no solution."}, $some {picture of _}] → solved.
+      TerminalText of ([picture of start, "", solved] separated by "\n")
+    }
+  ]
+}.
+
+shell {main} Nothing {print (report on (puzzle))}.

@@ -1,0 +1,107 @@
+# https://rosettacode.org/wiki/Knight%27s_tour
+#
+# Move a knight over a chessboard so that it visits each square exactly once. The input is the first square, and the
+# output is the order of the visits. The program takes the square as its argument, such as "c3", and shows the board with
+# the number of each visit. Without an argument it starts at d1, where the search has to go back from some dead ends.
+
+core {coordinate} Type {Bounded [$minimum 1, $maximum 8]}.
+
+Struct [$file (coordinate), $rank (coordinate)] → Square.
+
+core {every square} (List of Square) {
+  (1 through 8) map {((coordinate) of _)!} → coordinates.
+  coordinates map {
+    _ → file.
+    coordinates map {Square [$file file, $rank _]}
+  }; flattened _
+}.
+
+# A knight jumps 1 square in a direction and 2 in the other, so only its jumps have distances whose product is 2.
+core {knight jumps from Square $start to Square $end} Boolean {
+  absolute value of (((start $file) minus (end $file)) times ((start $rank) minus (end $rank))); _ equals 2
+}.
+
+# The squares that a knight visits, in order. These constructors are the only way to make a tour, so each move is
+# legal and no square appears twice.
+List of Square made by [
+  core {tour from Square $start} Tour {Tour of [start]},
+  core {Tour $tour then Square $next} Tour? {
+    (knight jumps from (last of tour)! to next) and (not (tour contains next)); match [
+      $true {(List of Square) of tour; followed by [next]; Tour of _},
+      $false {nothing}
+    ]
+  }
+] → Tour.
+
+core {tours one move after Tour $tour} (List of Tour) {
+  (every square) map {tour then _}; keep {_ match [$none {false}, $some {true}]}; map {_!}
+}.
+
+# The first result that a block gives for the items of a list. It does not try the items after that one.
+core {
+  first result for (List of (Type $itemType)) $items of (Block [$input itemType, $result ((Type $resultType)?)]) $attempt
+} resultType? {
+  (first of items) match [
+    $none {nothing},
+    $some {
+      (attempt of _) match [$some {_}, $none {first result for (items without first 1) of attempt}]
+    }
+  ]
+}.
+
+# The first tour of the whole board that starts as another one. It tries first the squares with the fewest ways out
+# (Warnsdorff's rule), since they are the hardest to reach later, and goes back when a square leads to no tour.
+core {full tour after Tour $tour} Tour? {
+  ((length of tour) equals (length of (every square))) match [
+    $true {tour},
+    $false {
+      (tours one move after tour) sorted by {length of (tours one move after _)}; first result for _ of {full tour after _}
+    }
+  ]
+}.
+
+# A number with a space before it when it has one digit, so that the columns line up.
+core {two places for NaturalNumber $number} U8String {
+  U8String of number → digits.
+  (number less than 10) match [$true {" " joined with digits}, $false {digits}]
+}.
+
+core {picture of Tour $tour} U8String {
+  (reversed (1 through 8)) map {
+    _ → rank.
+    tour numbered; keep {((_ $item) $rank) equals rank}; sorted by {(_ $item) $file}; map {two places for ((_ $index) plus 1)!}; [U8String of rank] followed by _; separated by " "
+  }; _ followed by ["   a  b  c  d  e  f  g  h"]; separated by "\n"
+}.
+
+core {report on Square $start} TerminalText {
+  (full tour after (tour from start)) match [
+    $none {TerminalText of "No tour starts there."},
+    $some {TerminalText of (picture of _)}
+  ]
+}.
+
+# The square with a name such as "c3".
+core {square named U8String $name} Square? {first of (every square) where {(name of _) equals name}}.
+
+core {name of Square $square} U8String {
+  (["a", "b", "c", "d", "e", "f", "g", "h"] at (NaturalNumber of ((square $file) minus 1))) joined with (U8String of (square $rank))
+}.
+
+# The square that the first argument of the program names, or d1 without arguments.
+core {start in (List of U8String) $arguments} (Validated of Square) {
+  (first of arguments) match [$none {"d1"}, $some {_}] → name.
+  (square named name) match [
+    $none {
+      name joined with " is not a square of the board. Give one such as c3."; (Validated of Square) [$invalid (ValidationError [$message _])]
+    },
+    $some {(Validated of Square) [$valid _]}
+  ]
+}.
+
+input {given start} (Validated of Square) {program arguments; start in _}.
+
+core {explanation of ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
+
+shell {main} Nothing {
+  given start; match [$valid {print (report on _)}, $invalid {print (explanation of _)}]
+}.
