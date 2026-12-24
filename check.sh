@@ -7,6 +7,8 @@ shift
 cd "$(dirname "$0")" || exit 1
 [ $# -gt 0 ] || set -- $(basename -s .espuki tasks/*.espuki)
 results=$(mktemp -d) || exit 1
+# No program may use more than about 2 GB, so that a mistake in one cannot fill the memory of the computer.
+ulimit -v 2000000 || exit 1
 trap 'rm -rf "$results"' EXIT
 
 check() {
