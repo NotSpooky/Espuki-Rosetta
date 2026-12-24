@@ -1,0 +1,2 @@
+-31 0 1 2 2 4 65 83 99 782
+Positions before the sort: 3 4 9 2 6 0 1 7 5 8

@@ -1,0 +1,67 @@
+# https://rosettacode.org/wiki/Sorting_algorithms/Merge_sort
+#
+# Sort a collection of integers with merge sort: divide it into halves, sort each half the same way, and merge the two
+# sorted halves. A list with one item or none is already in order.
+
+# The types whose values have an order: the ones with a function `_ less than _`.
+import "algorithms" only [Ordered].
+
+# The merged items followed by the ones of two sorted lists that are not used yet. The lists stay whole and positions go
+# through them, because taking the first item off a list moves all the others.
+core {
+  merge (List of (Ordered $itemType)) $first from NaturalNumber $firstUsed and (List of itemType) $second from NaturalNumber $secondUsed onto (List of itemType) $merged
+} (List of itemType) {
+  (firstUsed equals (length of first)) match [
+    $true {merged followed by (second without first secondUsed)},
+    $false {
+      (secondUsed equals (length of second)) match [
+        $true {merged followed by (first without first firstUsed)},
+        $false {
+          first at firstUsed → firstItem.
+          second at secondUsed → secondItem.
+          # Of two equal items, the one of the first list goes first, so equal items keep their order.
+          (secondItem less than firstItem) match [
+            $true {
+              merge first from firstUsed and second from (secondUsed plus 1)! onto (merged followed by [secondItem])
+            },
+            $false {
+              merge first from (firstUsed plus 1)! and second from secondUsed onto (merged followed by [firstItem])
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}.
+
+core {merge sorted (List of (Ordered $itemType)) $items} (List of itemType) {
+  (length of items) divided by 2 → middle.
+  (middle equals 0) match [
+    $true {items},
+    $false {
+      merge sorted (first middle of items) → left.
+      merge sorted (items without first middle) → right.
+      ((right at 0) less than (last of left)!) match [
+        $true {merge left from 0 and right from 0 onto []},
+        # The halves are already in order, one after the other.
+        $false {left followed by right}
+      ]
+    }
+  ]
+}.
+
+# A number and the position that it had, with an order that only looks at the number.
+Struct [$number Integer, $position NaturalNumber] → Placed.
+
+core {Placed $first less than Placed $second} Boolean {(first $number) less than (second $number)}.
+
+core {report} TerminalText {
+  [4, 65, 2, -31, 0, 99, 2, 83, 782, 1] → numbers.
+  merge sorted (numbers numbered; map {Placed [$number (_ $item), $position (_ $index)]}) → placed.
+  TerminalText of ([
+    (merge sorted numbers) map {U8String of _}; separated by " ",
+    "Positions before the sort:" joined with (placed map {" " joined with (U8String of (_ $position))}; separated by "")
+  ] separated by "\n")
+}.
+
+shell {main} Nothing {print (report)}.

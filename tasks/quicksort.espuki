@@ -1,0 +1,44 @@
+# https://rosettacode.org/wiki/Sorting_algorithms/Quicksort
+#
+# Sort a list with quicksort: choose an item as the pivot, divide the others into the ones before it and the ones after
+# it, sort both parts the same way, and join them around the pivot. It works for any type whose values have an order.
+
+# The types whose values have an order: the ones with a function `_ less than _`.
+import "algorithms" only [Ordered].
+
+# The pivot is the middle item, so a list that is already in order divides into equal parts.
+core {quicksorted (List of (Ordered $itemType)) $items} (List of itemType) {
+  ((length of items) at most 1) match [
+    $true {items},
+    $false {
+      items at ((length of items) divided by 2) → pivot.
+      items keep {_ less than pivot} → before.
+      items keep {pivot less than _} → after.
+      # The items that the order does not tell apart from the pivot, which is one of them.
+      items keep {not ((_ less than pivot) or (pivot less than _))} → level.
+      flattened [quicksorted before, level, quicksorted after]
+    }
+  ]
+}.
+
+# A type of this program with an order of its own, by age.
+Struct [$name U8String, $age NaturalNumber] → Person.
+
+core {Person $first less than Person $second} Boolean {(first $age) less than (second $age)}.
+
+core {report} TerminalText {
+  quicksorted [4, 65, 2, -31, 0, 99, 2, 83, 782, 1] → numbers.
+  quicksorted ["pear", "fig", "apple", "Kiwi", "fig", "banana"] → words.
+  quicksorted [
+    Person [$name "Ana", $age 41],
+    Person [$name "Luis", $age 7],
+    Person [$name "Eva", $age 23]
+  ] → people.
+  TerminalText of ([
+    numbers map {U8String of _}; separated by " ",
+    words separated by " ",
+    people map {[_ $name, U8String of (_ $age)] separated by " "}; separated by ", "
+  ] separated by "\n")
+}.
+
+shell {main} Nothing {print (report)}.
