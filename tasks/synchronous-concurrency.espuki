@@ -1,0 +1,94 @@
+# https://rosettacode.org/wiki/Synchronous_concurrency
+#
+# One concurrent unit reads a file and sends its lines, one at a time, to another unit, which prints and counts them.
+# After the last line, the reading unit asks the printing unit for the count and prints it. Both units end cleanly.
+#
+# The units are async blocks. A queue takes the messages to the printing unit, and the request for the count has a
+# deferred value that brings the answer back. The program writes its own input file and deletes it at the end.
+
+import "streams".
+
+Sum [$line U8String, $countRequest (Deferred of NaturalNumber)] → Message.
+
+core {line message U8String $line} Message {Message [$line line]}.
+
+core {count request answered in (Deferred of NaturalNumber) $answer} Message {Message [$countRequest answer]}.
+
+core {next after NaturalNumber $count} NaturalNumber {(count plus 1)!}.
+
+core {shown U8String $line} TerminalText {TerminalText of line}.
+
+core {count report NaturalNumber $count} TerminalText {TerminalText of ("Lines printed: " joined with (U8String of count))}.
+
+core {sample text} U8String {
+  "The first line\nThe second line\n\nThe line after an empty one\nThe last line\n"
+}.
+
+# A line break ends each line, so the text after the last one is not a line when it is empty.
+core {lines of U8String $text} (Validated of (List of U8String)) {
+  text split by "\n" → parts.
+  ((last of parts) equals ((U8String?) [$some ""])) match [$true {parts without last 1}, $false {parts}]; (Validated of (List of U8String)) [$valid _]
+}.
+
+input {lines of the file FilePath $path} (Validated of (List of U8String)) {read file path; lines of _}.
+
+shell {send (List of U8String) $lines to (Queue of Message) $messages} Nothing {
+  (first of lines) match [
+    $none {nothing},
+    $some {
+      put (line message _) in messages.
+      send (rest of lines) to messages
+    }
+  ]
+}.
+
+core {rest of (List of U8String) $lines} (List of U8String) {lines without first 1}.
+
+# The reading unit. It closes the queue also when it fails, so the printing unit always ends.
+shell {read FilePath $path sending to (Queue of Message) $messages} Nothing {
+  try {
+    (lines of the file path) match [$invalid {throw (_ $message)}, $valid {send _ to messages}].
+    deferred NaturalNumber → answer.
+    put (count request answered in answer) in messages.
+    print (count report (await (promise of answer)))
+  } finally {close messages}
+}.
+
+# The printing unit, which ends when the queue closes.
+shell {print the lines from (Queue of Message) $messages after NaturalNumber $count} Nothing {
+  (take from messages) match [
+    $none {nothing},
+    $some {
+      _ match [
+        $line {
+          print (shown _).
+          print the lines from messages after (next after count)
+        },
+        $countRequest {
+          complete _ with count.
+          print the lines from messages after count
+        }
+      ]
+    }
+  ]
+}.
+
+core {temporary path from Integer $time} (Validated of FilePath) {
+  (Validated of FilePath) [
+    $valid (FilePath of (["/tmp/synchronous-concurrency-", U8String of time, "-input.txt"] separated by ""))
+  ]
+}.
+
+input {temporary path} (Validated of FilePath) {temporary path from (current time in nanoseconds)}.
+
+shell {main} Nothing {
+  (temporary path) match [$invalid {throw (_ $message)}, $valid {_}] → path.
+  try {
+    write (sample text) to file path.
+    queue Message → messages.
+    async {read path sending to messages} → reading.
+    async {print the lines from messages after 0} → printing.
+    await reading.
+    await printing
+  } finally {delete file path; match [$failed {throw (message of _)}, $succeeded {nothing}]}
+}.

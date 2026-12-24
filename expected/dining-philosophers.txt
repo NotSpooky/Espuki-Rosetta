@@ -1,0 +1,14 @@
+Everyone takes the left fork first:
+  Aristotle stops before the last meal. The async block was cancelled.
+  Kant stops before the last meal. The async block was cancelled.
+  Spinoza stops before the last meal. The async block was cancelled.
+  Marx stops before the last meal. The async block was cancelled.
+  Russell stops before the last meal. The async block was cancelled.
+  Forks on the table at the end: 5
+Everyone takes the fork with the lower number first:
+  Aristotle eats 10 times.
+  Kant eats 10 times.
+  Spinoza eats 10 times.
+  Marx eats 10 times.
+  Russell eats 10 times.
+  Forks on the table at the end: 5
