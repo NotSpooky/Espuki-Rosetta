@@ -1,0 +1,60 @@
+# https://rosettacode.org/wiki/Ackermann_function
+#
+# Write the Ackermann function, preferably with integers of any size. For numbers m and n from 0 up:
+#   A(0, n) = n + 1
+#   A(m, 0) = A(m - 1, 1)
+#   A(m, n) = A(m - 1, A(m, n - 1))
+
+# The definition as it is written.
+core {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
+  (m equals 0) match [
+    $true {n plus 1},
+    $false {
+      (n equals 0) match [
+        $true {ackermann of (m minus 1)! and 1},
+        $false {ackermann of (m minus 1)! and (ackermann of m and (n minus 1))}
+      ]
+    }
+  ]
+}.
+
+# The same function for large results. The definition applies A(m - 1, _) to 1 as many times as n + 1, which a loop does
+# without deep recursion. The rows 1 and 2 have the closed forms n + 2 and 2n + 3.
+core {large ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
+  (m at most 2) match [
+    $true {[n plus 1, n plus 2, (n times 2) plus 3] at m},
+    $false {
+      (NaturalNumber of 0) through (NaturalNumber of n)!; fold from (LargeInteger of 1) {large ackermann of (m minus 1)! and (_ $accumulated)}
+    }
+  ]
+}.
+
+core {row NaturalNumber $m of the table} U8String {
+  (NaturalNumber of 0) through 6; map {
+    LargeInteger of _ → n.
+    ackermann of m and n → value.
+    assert (value equals (large ackermann of m and n)) because "Both functions give the same values.".
+    U8String of value
+  }; separated by " " → values.
+  ["A(", U8String of m, ", 0 to 6): ", values] separated by ""
+}.
+
+core {report} TerminalText {
+  U8String of (large ackermann of 4 and 2) → digits.
+  (List of Char) of digits → characters.
+  [
+    (NaturalNumber of 0) through 3; map {row _ of the table}; separated by "\n",
+    ["A(4, 1): ", U8String of (large ackermann of 4 and 1)] separated by "",
+    [
+      "A(4, 2): ",
+      U8String of (first 20 of characters),
+      "...",
+      U8String of (last 20 of characters),
+      " with ",
+      U8String of (length of digits),
+      " digits"
+    ] separated by ""
+  ] separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report)}.

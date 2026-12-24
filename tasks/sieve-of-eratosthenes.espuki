@@ -1,0 +1,68 @@
+# https://rosettacode.org/wiki/Sieve_of_Eratosthenes
+#
+# Find the primes up to a limit by crossing out the multiples of each prime. The outer loop stops at the square root of the
+# limit, and the multiples of a prime start at its square. A second version leaves out the even numbers from the start.
+
+import "algorithms" only [{_ taken while _}].
+
+# The numbers that no prime has crossed out. A list cannot change one of its items, and a map can lose one of its keys.
+Map [$key NaturalNumber, $value Nothing] → Candidates.
+
+core {
+  numbers from NaturalNumber $first up to NaturalNumber $limit by NaturalNumber $step
+} (List of NaturalNumber) {
+  (limit less than first) match [
+    $true {[]},
+    $false {
+      (NaturalNumber of 0) through ((limit minus first)! divided by step); map {(first plus (_ times step)!)!}
+    }
+  ]
+}.
+
+# Crosses out the multiples of each number that is still a candidate when its turn comes, which makes it a prime.
+core {
+  sieve of (List of NaturalNumber) $numbers up to NaturalNumber $limit crossing one of every NaturalNumber $stride multiples
+} (List of NaturalNumber) {
+  Candidates of (numbers map {(Struct [$key NaturalNumber, $value Nothing]) [$key _, $value (nothing)]}) → candidates.
+  numbers taken while {(_ times _)! at most limit}; fold from candidates {
+    _ → step.
+    step $item → number.
+    step $accumulated → left.
+    (left at number) match [
+      $none {left},
+      $some {
+        numbers from (number times number)! up to limit by (number times stride)!; fold from left {(_ $accumulated) without (_ $item)}
+      }
+    ]
+  }; entries of _; map {_ $key}
+}.
+
+core {primes up to NaturalNumber $limit} (List of NaturalNumber) {
+  sieve of (numbers from 2 up to limit by 1) up to limit crossing one of every 1 multiples
+}.
+
+# The same sieve on the odd numbers. An odd prime only crosses out its odd multiples, which are every second one.
+core {primes without even numbers up to NaturalNumber $limit} (List of NaturalNumber) {
+  (limit less than 2) match [
+    $true {[]},
+    $false {
+      [2] followed by (sieve of (numbers from 3 up to limit by 2) up to limit crossing one of every 2 multiples)
+    }
+  ]
+}.
+
+core {report on NaturalNumber $few and NaturalNumber $many} TerminalText {
+  primes up to many → primes.
+  assert (primes equals (primes without even numbers up to many)) because "Both versions find the same primes.".
+  [
+    [
+      "Primes up to ",
+      U8String of few,
+      ": ",
+      (primes up to few) map {U8String of _}; separated by " "
+    ] separated by "",
+    ["Primes up to ", U8String of many, ": ", U8String of (length of primes)] separated by ""
+  ] separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report on 100 and 1000000)}.
