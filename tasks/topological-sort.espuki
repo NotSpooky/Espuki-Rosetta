@@ -1,0 +1,132 @@
+# https://rosettacode.org/wiki/Topological_sort
+#
+# Each line of a table names a library and the libraries that it depends on. Give an order to compile them in which no
+# library comes before one that it depends on. A library that only appears as a dependency has a place in the order too,
+# and a library that depends on itself needs nothing for that. When no order exists, say which libraries have no place
+# and show a cycle that prevents it.
+
+import "algorithms" only [{_ without repeats}, {difference of _ and _}].
+
+# The libraries on the other side of each dependency, by library. A library without any can be missing.
+Map [$key U8String, $value (List of U8String)] → Links.
+
+Sum [
+  $order (List of U8String),
+  $impossible (Struct [$unplaced (List of U8String), $cycle (List of U8String)])
+] → Sorting.
+
+core {Links $links of U8String $library} (List of U8String) {links at library; match [$none {[]}, $some {_}]}.
+
+core {rows of U8String $table} (List of (List of U8String)) {
+  table split by "\n"; map {_ split by " "; keep {(length of _) greater than 0}}; keep {(length of _) greater than 0}
+}.
+
+core {dependencies in (List of (List of U8String)) $rows} Links {
+  rows fold from (Links of []) {
+    _ → step.
+    (first of (step $item))! → library.
+    (step $accumulated) with library as ((step $item) keep {not (_ equals library)})
+  }
+}.
+
+# The libraries that need each library: the dependencies in the other direction.
+core {dependents by Links $dependencies} Links {
+  entries of dependencies; fold from (Links of []) {
+    _ → step.
+    (step $item) $key → dependent.
+    ((step $item) $value) fold from (step $accumulated) {
+      _ → inner.
+      (inner $accumulated) at (inner $item); match [$none {(List of U8String) of []}, $some {_}] → known.
+      (inner $accumulated) with (inner $item) as (known followed by [dependent])
+    }
+  }
+}.
+
+# Kahn's algorithm. All the ready libraries take their places at once, and each library that needs one of them waits
+# for one dependency less. The ones that wait for no more dependencies are ready in the next turn.
+core {
+  (List of U8String) $placed then (List of U8String) $ready as (Map [$key U8String, $value NaturalNumber]) $waiting allows by Links $dependents
+} (List of U8String) {
+  ((length of ready) equals 0) match [
+    $true {placed},
+    $false {
+      flattened (ready map {dependents of _}) → released.
+      released fold from waiting {
+        _ → step.
+        (step $accumulated) with (step $item) as (((step $accumulated) at (step $item))! minus 1)!
+      } → stillWaiting.
+      (sorted released) without repeats; keep {(stillWaiting at _)! equals 0} → next.
+      (placed followed by ready) then next as stillWaiting allows by dependents
+    }
+  ]
+}.
+
+# The libraries from one to itself, each one before a library that it depends on.
+core {
+  cycle to U8String $start by (Map [$key U8String, $value U8String]) $blockers after (List of U8String) $path
+} (List of U8String) {
+  (blockers at (last of path)!)! → next.
+  (next equals start) match [
+    $true {path followed by [next]},
+    $false {cycle to start by blockers after (path followed by [next])}
+  ]
+}.
+
+# A cycle among the libraries without a place. Each of them depends on another one of them, so a walk with as many
+# steps as libraries has to end inside a cycle.
+core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of U8String) {
+  unplaced fold from ((Map [$key U8String, $value Nothing]) of []) {(_ $accumulated) with (_ $item) as (nothing)} → members.
+  unplaced fold from ((Map [$key U8String, $value U8String]) of []) {
+    _ → step.
+    first of (dependencies of (step $item)) where {members at _; match [$none {false}, $some {true}]} → blocker.
+    (step $accumulated) with (step $item) as blocker!
+  } → blockers.
+  unplaced fold from (first of unplaced)! {(blockers at (_ $accumulated))!} → start.
+  cycle to start by blockers after [start]
+}.
+
+core {sorting of U8String $table} Sorting {
+  rows of table → rows.
+  dependencies in rows → dependencies.
+  (sorted (flattened rows)) without repeats → libraries.
+  libraries fold from ((Map [$key U8String, $value NaturalNumber]) of []) {(_ $accumulated) with (_ $item) as (length of (dependencies of (_ $item)))} → waiting.
+  libraries keep {(waiting at _)! equals 0} → ready.
+  [] then ready as waiting allows by (dependents by dependencies) → placed.
+  difference of libraries and (sorted placed) → unplaced.
+  ((length of unplaced) equals 0) match [
+    $true {Sorting [$order placed]},
+    $false {
+      Sorting [
+        $impossible [$unplaced unplaced, $cycle (cycle among unplaced by dependencies)]
+      ]
+    }
+  ]
+}.
+
+core {report on U8String $table} TerminalText {
+  (sorting of table) match [
+    $order {"Order: " joined with (_ separated by " ")},
+    $impossible {
+      [
+        "No order for: ",
+        (_ $unplaced) separated by " ",
+        "\nCycle: ",
+        (_ $cycle) separated by " needs "
+      ] separated by ""
+    }
+  ]; TerminalText of _
+}.
+
+core {example table} U8String {
+  "des_system_lib   std synopsys std_cell_lib des_system_lib dw02 dw01 ramlib ieee\ndw01             ieee dw01 dware gtech\ndw02             ieee dw02 dware\ndw03             std synopsys dware dw03 dw02 dw01 ieee gtech\ndw04             dw04 ieee dw01 dware gtech\ndw05             dw05 ieee dware\ndw06             dw06 ieee dware\ndw07             ieee dware\ndware            ieee dware\ngtech            ieee gtech\nramlib           std ieee\nstd_cell_lib     ieee std_cell_lib\nsynopsys"
+}.
+
+# The example with a dependency that closes a cycle.
+core {impossible table} U8String {
+  (example table) split by "dw01             ieee"; separated by "dw01             dw04 ieee"
+}.
+
+shell {main} Nothing {
+  print (report on (example table)).
+  print (report on (impossible table)).
+}.

@@ -1,0 +1,7 @@
+a -> b (cost from a: 7)
+a -> c (cost from a: 9)
+c -> d (cost from a: 20)
+d -> e (cost from a: 26)
+c -> f (cost from a: 11)
+a -> c -> d -> e
+a -> c -> f

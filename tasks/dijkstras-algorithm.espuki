@@ -1,0 +1,107 @@
+# https://rosettacode.org/wiki/Dijkstra%27s_algorithm
+#
+# Find the paths with the lowest cost from one node of a graph to all the nodes that it can reach. The edges have a
+# direction and a cost that is not negative. First, give the set of edges that these paths use, for the graph below from
+# the node "a". Then use only that set to write the paths from "a" to "e" and to "f".
+
+import "priority-queue.espuki" only [{QueueOf _ with parts _}, {_ with _ at priority _}, {_ without its top}].
+
+Struct [$from U8String, $to U8String, $cost NaturalNumber] → Edge.
+
+# The edges that could be the last one of a path, first the one whose path has the lowest cost.
+QueueOf Edge with parts Frontier → Frontier.
+
+# The last edge of the best path to each node that has one. Its cost is the one of the whole path.
+Map [$key U8String, $value Edge] → LastEdges.
+
+core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; match [$none {[]}, $some {_}]}.
+
+core {exits in (List of Edge) $edges} (Map [$key U8String, $value (List of Edge)]) {
+  edges fold from ((Map [$key U8String, $value (List of Edge)]) of []) {
+    _ → step.
+    (step $item) $from → node.
+    (step $accumulated) at node; match [$none {(List of Edge) of []}, $some {_}] → known.
+    (step $accumulated) with node as (known followed by [step $item])
+  }
+}.
+
+# The frontier with the edges that leave a node whose best path has this cost. The queue gives the largest priority
+# first, so the priority is the cost below 0.
+core {Frontier $frontier through (List of Edge) $leaving after NaturalNumber $cost} Frontier {
+  leaving fold from frontier {
+    _ → step.
+    ((step $item) $cost) plus cost; _! → total.
+    (step $accumulated) with ((step $item) with [$cost total]) at priority ((Integer of 0) minus (Integer of total)!)!
+  }
+}.
+
+# Takes the cheapest path of the frontier in each turn. No later path can be cheaper, because the costs are not
+# negative, so the first path that reaches a node is its best one.
+core {
+  shortest paths from U8String $start by (Map [$key U8String, $value (List of Edge)]) $exits with Frontier $frontier after LastEdges $found
+} LastEdges {
+  frontier match [
+    $empty {found},
+    $node {
+      _ $item → nearest.
+      nearest $to → node.
+      frontier without its top → rest.
+      ((node equals start) or (found at node; match [$none {false}, $some {true}])) match [
+        $true {shortest paths from start by exits with rest after found},
+        $false {
+          shortest paths from start by exits with (rest through (exits of node) after (nearest $cost)) after (found with node as nearest)
+        }
+      ]
+    }
+  ]
+}.
+
+core {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
+  exits in edges → exits.
+  shortest paths from start by exits with ((Frontier [$empty (nothing)]) through (exits of start) after 0) after (LastEdges of [])
+}.
+
+# The nodes from the start to a node, which the last edges give from the end, or nothing for a node without a path.
+core {path from U8String $start to U8String $node along LastEdges $lastEdges} (List of U8String)? {
+  (node equals start) match [
+    $true {[start]},
+    $false {
+      (lastEdges at node) match [
+        $none {nothing},
+        $some {
+          path from start to (_ $from) along lastEdges; match [$none {nothing}, $some {_ followed by [node]}]
+        }
+      ]
+    }
+  ]
+}.
+
+core {example edges} (List of Edge) {
+  [
+    Edge [$from "a", $to "b", $cost 7],
+    Edge [$from "a", $to "c", $cost 9],
+    Edge [$from "a", $to "f", $cost 14],
+    Edge [$from "b", $to "c", $cost 10],
+    Edge [$from "b", $to "d", $cost 15],
+    Edge [$from "c", $to "d", $cost 11],
+    Edge [$from "c", $to "f", $cost 2],
+    Edge [$from "d", $to "e", $cost 6],
+    Edge [$from "e", $to "f", $cost 9]
+  ]
+}.
+
+core {line for the path to U8String $node along LastEdges $lastEdges} U8String {
+  (path from "a" to node along lastEdges) match [$none {"There is no path to " joined with node}, $some {_ separated by " -> "}]
+}.
+
+core {report} TerminalText {
+  shortest paths from "a" in (example edges) → lastEdges.
+  entries of lastEdges; map {
+    _ $value → edge.
+    [edge $from, " -> ", edge $to, " (cost from a: ", U8String of (edge $cost), ")"] separated by ""
+  } → edgeLines.
+  ["e", "f"] map {line for the path to _ along lastEdges} → pathLines.
+  TerminalText of ((edgeLines followed by pathLines) separated by "\n")
+}.
+
+shell {main} Nothing {print (report)}.

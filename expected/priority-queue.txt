@@ -1,0 +1,7 @@
+On top: Make tea
+5 Make tea
+4 Feed cat
+3 Clear drains
+2 Tax return
+1 Solve RC tasks
+50000 random priorities leave the queue in order and start with 999997 999981 999960 999945 999931

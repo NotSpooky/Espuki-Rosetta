@@ -1,0 +1,3 @@
+Order: ieee std synopsys dware gtech ramlib std_cell_lib dw01 dw02 dw05 dw06 dw07 des_system_lib dw03 dw04
+No order for: des_system_lib dw01 dw03 dw04
+Cycle: dw04 needs dw01 needs dw04
