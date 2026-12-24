@@ -1,6 +1,0 @@
-import "input".
-import "streams" only [{message of _}].
-core {built NaturalNumber $size} U8String {(0 until size) fold from "" {(_ $accumulated) joined with "ab"}}.
-core {answer for U8String $text} TerminalText {TerminalText of (U8String of (length of (built (NaturalNumber from (text split by "\n"; first of _; _!))!)))}.
-core {problem report for SystemError $problem} TerminalText {TerminalText of (message of problem)}.
-shell {main} Nothing {read input; match [$succeeded {print (answer for _)}, $failed {print (problem report for _)}]}.

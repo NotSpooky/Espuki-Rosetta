@@ -6,7 +6,7 @@ expected text. The lengths of members 30, 40 and 50 (4462, 63,138 and 894,810) a
 `counted runs of _` of the module "algorithms" groups the digits. The native program gives 50 members in 0.17 s with 100 MB,
 and 60 members in 2.6 s with 1.4 GB, where the last member has 12.7 million digits. We did not look for what uses that memory.
 
-## Defect of speed: adding to the end of a text in a fold copies the text each time
+## Defect of speed at commit 6a311d2, fixed in 3640a67: adding to the end of a text in a fold copies the text each time
 
 We also wrote the grouping by hand, with a fold that adds each group to a text. It took 6.7 s for 50 members, 40 times more than
 the version above. This is enough to repeat it:
