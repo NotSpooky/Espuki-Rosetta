@@ -1,0 +1,12 @@
+core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
+core {drain (List of Integer) $items count Integer $count} Integer {
+  first of items; match [$none {count}, $some {drain (items without first 1) count ((count plus _)!)}]
+}.
+core {numbers up to (List of U8String) $arguments} (Validated of Integer) {
+  first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) limit.
+  limit match [$none {(Validated of Integer) [$invalid (ValidationError [$message "no"])]}, $some {(Validated of Integer) [$valid _]}]
+}.
+input {limit} (Validated of Integer) {program arguments; numbers up to _}.
+core {report Integer $limit} TerminalText {
+  [U8String of (drain ((Integer of 0) until limit) count 0), U8String of 28.0, U8String of 0.1, U8String of 1234567890123456789012.0, U8String of 0.00000001] separated by " "; TerminalText of _}.
+shell {main} Nothing {limit; match [$valid {print (report _)}, $invalid {print (problem _)}]}.

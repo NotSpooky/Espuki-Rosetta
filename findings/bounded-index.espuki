@@ -1,0 +1,2 @@
+core {t} U8String {(Bounded [$minimum 1, $maximum 2]) of 2 → place. ["a", "b"] at (place minus 1)}.
+shell {main} Nothing {print (TerminalText of (t))}.

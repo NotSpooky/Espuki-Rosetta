@@ -1,0 +1,6 @@
+core {built NaturalNumber $size} U8String {(0 until size) fold from "" {(_ $accumulated) joined with "ab"}}.
+core {answer for U8String $text} TerminalText {TerminalText of (U8String of (length of (built (NaturalNumber from (text split by "\n"; first of _; _!))!)))}.
+core {accepted U8String $text} (Validated of U8String) {(Validated of U8String) [$valid text]}.
+core {problem report for ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
+input {requested text} (Validated of U8String) {read input; accepted _}.
+shell {main} Nothing {requested text; match [$valid {print (answer for _)}, $invalid {print (problem report for _)}]}.

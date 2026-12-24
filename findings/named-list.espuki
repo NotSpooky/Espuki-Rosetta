@@ -1,0 +1,2 @@
+List of NaturalNumber → Distances.
+core {grown Distances $row} Distances {row followed by [1]}.

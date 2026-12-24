@@ -1,0 +1,8 @@
+shell {sleep} Nothing {wait 60_000 milliseconds}.
+shell {main} Nothing {
+  [1, 2] map async {sleep} → sleepers.
+  all of sleepers → everyone.
+  cancel everyone.
+  wait 5 milliseconds.
+  print (TerminalText of "after a wait")
+}.

@@ -1,0 +1,24 @@
+# https://rosettacode.org/wiki/Look-and-say_sequence
+#
+# Each number of the look-and-say sequence describes the one before it: it says how many equal digits come together and
+# which digit they are, for each group from left to right. After 1 comes 11 (one 1), then 21 (two 1s), then 1211 (one 2,
+# one 1) and 111221. Generate successive members of the sequence.
+
+import "algorithms" only [{counted runs of _}].
+
+# The number that describes the groups of equal digits of another one.
+core {description of U8String $digits} U8String {
+  counted runs of ((List of Char) of digits); map {
+    (U8String of (_ $count)) joined with (U8String of (_ $item))
+  }; separated by ""
+}.
+
+# The first members of the sequence that starts with `start`.
+core {first NaturalNumber $count members from U8String $start} (List of U8String) {
+  (1 until count) fold from [start] {
+    _ $accumulated → members.
+    members followed by [description of (last of members)!]
+  }
+}.
+
+shell {main} Nothing {print (TerminalText of ((first 40 members from "1") separated by "\n"))}.

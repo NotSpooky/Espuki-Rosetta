@@ -1,0 +1,3 @@
+core {parsed ruleset} Type {Validated of Integer}.
+core {rules in U8String $ruleset} (parsed ruleset) {(parsed ruleset) [$valid (length of ruleset; Integer of _)!]}.
+core {same U8String $text} (parsed ruleset) {rules in text}.

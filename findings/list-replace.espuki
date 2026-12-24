@@ -1,0 +1,2 @@
+core {changed (List of Integer) $items} (List of Integer) {items with 1 as 7}.
+shell {main} Nothing {print (TerminalText of (U8String of (length of (changed [1, 2, 3]))))}.

@@ -1,0 +1,6 @@
+Exclusive of (Struct [$number NaturalNumber]) → Fork.
+core {forks} (List of Fork) {[Fork [$number 1], Fork [$number 2]]}.
+shell {use Fork $fork} Nothing {print (text of fork)}.
+shell {main} Nothing {await (all of ((forks) map async {use _})) → ended. print (count of ended)}.
+core {count of (List of Nothing) $ended} TerminalText {TerminalText of (U8String of (length of ended))}.
+core {text of Fork $fork} TerminalText {TerminalText of (U8String of (fork $number))}.

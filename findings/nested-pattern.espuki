@@ -1,0 +1,3 @@
+Sum [$red Nothing, $black Nothing] → Color.
+Sum [$empty Nothing, $node (Struct [$color Color, $left Tree])] → Tree.
+core {Tree $tree starts red} Boolean {tree match [$node [$color [$red], $left _] {true}, $empty {false}]}.

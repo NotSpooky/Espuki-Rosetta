@@ -1,0 +1,28 @@
+import "proofs".
+core {quicksorted (List of Integer) $items} (List of Integer) {
+  (first of items) match [
+    $none {items},
+    $some {
+      _ → pivot.
+      items without first 1 → others.
+      ((quicksorted (others keep {_ less than pivot})) followed by [pivot]) followed by (quicksorted (others keep {pivot at most _}))
+    }
+  ]
+}.
+core {parts (List of Integer) $items around Integer $pivot} Property {
+  always (((length of (items keep {_ less than pivot})) plus (length of (items keep {pivot at most _})))! equals (length of items))
+}.
+core {length kept (List of Integer) $items} Property {
+  (first of items) match [
+    $none {always ((length of (quicksorted items)) equals 0)},
+    $some {
+      _ → pivot.
+      items without first 1 → others.
+      given (parts others around pivot) then {
+      given (length kept (others keep {_ less than pivot})) then {
+      given (length kept (others keep {pivot at most _})) then {
+        always ((length of (quicksorted items)) equals (length of items))
+      }}}
+    }
+  ]
+}.

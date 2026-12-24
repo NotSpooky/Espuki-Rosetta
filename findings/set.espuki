@@ -1,0 +1,2 @@
+core {t} U8String {(Set of Integer) of [1, 2] → numbers. U8String of (length of numbers)}.
+shell {main} Nothing {print (TerminalText of (t))}.

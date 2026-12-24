@@ -1,0 +1,1 @@
+shell {main} Nothing {print (TerminalText of (["a", "bc"] map {U8String of (length of _)}; separated by " "))}.

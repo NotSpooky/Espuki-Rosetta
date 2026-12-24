@@ -1,0 +1,45 @@
+# https://rosettacode.org/wiki/Mandelbrot_set
+#
+# Draws the Mandelbrot set with characters: the complex numbers c for which z = z² + c, from z = 0, always stays near 0. A z
+# farther than 2 from 0 never comes back, so a point that stays within 2 for 1000 steps counts as part of the set.
+
+Struct [$real Float64, $imaginary Float64] → Complex.
+
+# How many steps z stays within 2 of 0, up to a limit.
+core {
+  steps of Complex $point from Complex $z after NaturalNumber $steps up to NaturalNumber $limit
+} NaturalNumber {
+  ((z $real) times (z $real))! → realSquare.
+  ((z $imaginary) times (z $imaginary))! → imaginarySquare.
+  ((steps equals limit) or ((realSquare plus imaginarySquare)! greater than 4.0)) match [
+    $true {steps},
+    $false {
+      Complex [
+        $real ((realSquare minus imaginarySquare)! plus (point $real))!,
+        $imaginary (((2.0 times (z $real))! times (z $imaginary))! plus (point $imaginary))!
+      ] → next.
+      steps of point from next after (steps plus 1)! up to limit
+    }
+  ]
+}.
+
+core {given (List of U8String) $arguments} (Validated of Integer) {
+  first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) size.
+  (Validated of Integer) [$valid (size match [$none {100}, $some {_}])]
+}.
+input {size} (Validated of Integer) {program arguments; given _}.
+core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
+core {total for Integer $size} TerminalText {
+  (exact Float64 of size) → scale.
+  ((Integer of 0) until size) fold from (NaturalNumber of 0) {
+    _ → row.
+    (((((exact Float64 of (row $item)) times 2.4)! divided by scale)!) minus 1.2)! → imaginary.
+    ((Integer of 0) until size) fold from (row $accumulated) {
+      _ → column.
+      (((((exact Float64 of (column $item)) times 3.0)! divided by scale)!) minus 2.2)! → real.
+      Complex [$real real, $imaginary imaginary] → point.
+      ((column $accumulated) plus (steps of point from point after 0 up to 1000))!
+    }
+  }; TerminalText of (U8String of _)
+}.
+shell {main} Nothing {size; match [$valid {print (total for _)}, $invalid {print (problem _)}]}.
