@@ -67,7 +67,7 @@ core {operator U8String $text} Operator? {
   ]; at text
 }.
 
-core {precedence of Operator $operator} NaturalNumber {operator match [$add {1}, $subtract {1}, $multiply {2}, $divide {2}]}.
+core {precedence of Operator $operator} NaturalNumber {operator match [[$add, $subtract] {1}, [$multiply, $divide] {2}]}.
 
 # The number or the expression in parentheses that starts at a token.
 core {operand in (List of Token) $tokens at NaturalNumber $start} (attempt of Parsed) {
@@ -166,8 +166,7 @@ core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position
         $divide {left divided by right}
       ]; match [
         $value {(attempt of Float64) [$succeeded _]},
-        $overflow {no Float64 because (Cause [$outOfRange nothing]) at position},
-        $underflow {no Float64 because (Cause [$outOfRange nothing]) at position}
+        [$overflow, $underflow] {no Float64 because (Cause [$outOfRange nothing]) at position}
       ]
     }
   ]

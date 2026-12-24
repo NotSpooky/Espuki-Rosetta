@@ -22,8 +22,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Problem | Example |
 |---|---|
-| Cancelling `all of _` or `race of _` that nothing awaits stops the program, against the documentation. | `cancel-joined-promise` |
-| `map async` over a list of exclusive values is refused, although each block gets another item. | `exclusive-list` |
 | `(J?) of j` fails for a struct type with a name. | `named-optional` |
 | `U8String of [letter]` fails for a Char, and the error names a type that code cannot write. | `char-list` |
 | Compile-time evaluation computes a constant table again for each item, and so passes the limit of steps. | `table-at-compile-time` |

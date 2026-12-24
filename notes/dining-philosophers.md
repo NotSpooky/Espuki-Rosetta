@@ -6,7 +6,7 @@ lower number first, all five must have their 10 meals. The table must have 5 for
 "The async block was cancelled." is the one that the documentation gives. The output was the same in 30 native runs and
 30 interpreted runs, with random pauses.
 
-## Defects
+## Defects at commit 6a311d2, fixed in c4698bf
 
 1. **Cancelling a promise made from several stops the program.** The documentation says that a promise that something
    cancelled does not stop the program when nothing awaits it. That is true for one block. It is not true for `all of _`
