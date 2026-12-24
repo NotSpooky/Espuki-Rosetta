@@ -2,7 +2,8 @@
 
 These problems came up while solving the tasks. The programs in this folder repeat them, and the notes of each task have
 the details. Times are from native programs built with the compiler at commit `6a311d2`, on a computer that was also doing
-other work. The programs need the commit `a3467a0` or a newer one. "Notes" marks a measurement or a result that comes from the notes of a task and was not repeated afterwards.
+other work. The programs here use the names of the commit `a3467a0`. "Notes" marks a measurement or a result that comes
+from the notes of a task and was not repeated afterwards.
 
 ## Slow
 
