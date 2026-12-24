@@ -9,9 +9,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Problem | Example | Measured |
 |---|---|---|
-| Looking up a list in a map through a function, and then adding to it, copies the list. `espuki copies` reports no copy. | `lookup-through-function-copies` | 100,000 items: 1.6 s |
-| A fold that carries an optional struct copies the lists of the struct. `espuki copies` reports no copy. | `fold-with-optional-copies` | 40,000 items: 0.4 s; 80,000: 1.5 s |
-| Adding to a list while a text or list read from it is in use copies the list. `espuki copies` reports this one. | `read-then-add-copies` | 40,000 steps: 1.1 s; 80,000: 5.1 s |
 | `_ without first 1` takes time in proportion to the list. | `take-from-front` | 100,000 items: 0.33 s; 200,000: 1.4 s |
 | `joined with` in a loop copies the text. | `add-to-text` | 200,000 turns: 2.8 s; 400,000: 10.8 s |
 | Shell code has no loop over a list, and a function that calls itself is slow. | `shell-loop-over-list` | 320,000 items: 3.7 s |

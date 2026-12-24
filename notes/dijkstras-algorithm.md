@@ -7,7 +7,7 @@ The frontier is the heap of `priority-queue.espuki`, imported with `only`, altho
 of 200 x 200 nodes (159200 edges) takes 0.26 s natively, with the making of the graph and its text names, and the sum
 of all its costs is the one of a Python version.
 
-## Defect
+## Defect at commit 6a311d2, fixed in 62c5182
 **A lookup through a function makes each change of a list in a map copy the list, and nothing reports it.** Grouping
 edges by node took quadratic time for a node with many edges: 10000, 20000 and 40000 edges took 0.11, 0.48 and 2.7 s.
 ```text
