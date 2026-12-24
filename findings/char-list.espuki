@@ -1,2 +1,0 @@
-core {t} U8String {Char of "a" → letter. U8String of [letter]}.
-shell {main} Nothing {print (TerminalText of (t))}.

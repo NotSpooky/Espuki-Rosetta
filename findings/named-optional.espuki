@@ -1,7 +1,0 @@
-Struct [$a Integer] → J.
-core {t} U8String {
-  J [$a 1] → j.
-  (J?) of j → found.
-  found match [$none {"no"}, $some {U8String of (_ $a)}]
-}.
-shell {main} Nothing {print (TerminalText of (t))}.

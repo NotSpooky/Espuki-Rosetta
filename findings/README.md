@@ -18,27 +18,6 @@ from the notes of a task and was not repeated afterwards.
 | A struct of two numbers in a tail call is slower than the two numbers apart. | `loop-with-struct`, `loop-with-numbers` | 1.48 s and 0.70 s |
 | Text and division of very large integers grow with the square of the digits. | `large-integer-text` | Notes: 2.8 million digits to text in 5.4 s |
 
-## Defects
-
-| Problem | Example |
-|---|---|
-| `(J?) of j` fails for a struct type with a name. | `named-optional` |
-| `U8String of [letter]` fails for a Char, and the error names a type that code cannot write. | `char-list` |
-| Compile-time evaluation computes a constant table again for each item, and so passes the limit of steps. | `table-at-compile-time` |
-| `espuki prove` gives no answer and prints nothing for one property (notes: stopped after 55 s). | `prove-does-not-end` |
-| `espuki format` puts a text of several lines on one line. | `longtext` |
-| The language guide lists `Set of T`, which does not exist. | `set` |
-
-## Errors that hide the cause
-
-| Problem | Example |
-|---|---|
-| In shell code, passing the limit of compile-time steps gives "Shell code cannot transform data". | `shell-step-limit` |
-| A calculated list of pairs does not become a map, and the error shows two types that look the same. | `pairs-map` |
-| A type function that shares a word with a parameter gives an error in the caller. | `clash` |
-| A type that contains itself gives the error of the limit of nested calls. | `recursive-parametrized-type` |
-| A nested pattern gives an error about `_`. | `nested-pattern` |
-
 ## Missing
 
 | Need | Example |
@@ -57,7 +36,6 @@ These functions are also missing, and several solutions had to write them:
 
 - the first result of a block that gives an optional (knight's tour, Sudoku)
 - the values that exist in a list of optionals (N-queens, knight's tour)
-- the next step of a calculation only when the one before succeeded (arithmetic evaluation, algebraic data types)
 - whether a map has a key, and a lookup with a default value (Dijkstra's algorithm, topological sort)
 - the first entry of a map, and a priority queue (priority queue, Huffman coding)
 - powers of integers (arbitrary-precision integers)

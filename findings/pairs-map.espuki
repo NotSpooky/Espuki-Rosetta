@@ -1,6 +1,0 @@
-core {t} U8String {
-  (1 through 3) map {[$key _, $value 5]} → pairs.
-  (Map [$key Integer, $value Integer]) of pairs → numbers.
-  U8String of (length of numbers)
-}.
-shell {main} Nothing {print (TerminalText of (t))}.

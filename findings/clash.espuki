@@ -1,3 +1,0 @@
-core {parsed ruleset} Type {Result of Integer}.
-core {rules in U8String $ruleset} (parsed ruleset) {(parsed ruleset) [$succeeded (length of ruleset; Integer of _)!]}.
-core {same U8String $text} (parsed ruleset) {rules in text}.

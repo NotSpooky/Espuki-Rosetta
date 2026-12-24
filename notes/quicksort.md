@@ -15,8 +15,8 @@ The programs of these notes are in `files` and `../findings`.
   ends without a failure". It does not find that keeping the items below the middle one always leaves an item out.
 - With the first item as the pivot, it proves that the sort ends. It does not prove that the length stays the same or
   that the result is in order.
-- The proof of the length with `given` for both parts gave no answer in 55 s (`../findings/prove-does-not-end.espuki`). The command
-  prints nothing while it works, so nothing says which property takes the time. This looks like a defect.
+- The proof of the length with `given` for both parts had no answer in 55 s at commit 6a311d2. Since e74167a, it is proved in
+  less than 2 s.
 
 ## Hard to find
 

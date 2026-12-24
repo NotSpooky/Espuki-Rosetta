@@ -3,12 +3,12 @@
 The expected text has the five results that the page of the task gives. The sixth example, a line without an arrow, is
 mine, and I wrote its result by hand. The other programs are in `files/execute-a-markov-algorithm` and `../findings`.
 
-## Defects
+## Defects at commit 6a311d2, fixed in e74167a
 
-- `format` turns a text written over several lines into one line with `\n` in it (`../findings/longtext.espuki`). The parser accepts
+- `format` turns a text written over several lines into one line with `\n` in it. The parser accepts
   `"A -> apple` and `B -> bag"` on two lines, but the usual form is `"A -> apple\nB -> bag"`, so a ruleset would be one
   very long line. I wrote each ruleset as a list of lines with `separated by "\n"`.
-- An error blames the wrong thing when a type function has a word with the name of a parameter (`../findings/clash.espuki`). In
+- An error blames the wrong thing when a type function has a word with the name of a parameter. In
   `core {rules in U8String $ruleset} (parsed ruleset) {...}`, with `core {parsed ruleset} Type {...}`, the definition has
   no error. Its caller gets "`rules in U8String` needs the value of `ruleset` while the program is compiled". I renamed
   the function to `reading`.
