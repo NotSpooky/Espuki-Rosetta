@@ -1,0 +1,200 @@
+# https://rosettacode.org/wiki/Arithmetic_evaluation
+#
+# Reads arithmetic expressions such as `(1+3)*7` into a syntax tree and evaluates the tree. Multiplication and division come
+# before addition and subtraction, operators of the same precedence go from left to right, and parentheses come first.
+# A text that is not an expression, or that has no value, gives a problem with its position.
+
+import "algorithms" only [{runs of _ where _}].
+
+# A number, an operator or a parenthesis, and the index of its first character. The last token of a text is empty.
+Struct [$text U8String, $position NaturalNumber] → Token.
+
+Sum [$add Nothing, $subtract Nothing, $multiply Nothing, $divide Nothing] → Operator.
+
+Sum [
+  $number Float64,
+  $operation (Struct [
+    $operator Operator,
+    $position NaturalNumber,
+    $left Expression,
+    $right Expression
+  ])
+] → Expression.
+
+Sum [
+  $operandMissing Nothing,
+  $operatorMissing Nothing,
+  $parenthesisMissing Nothing,
+  $divisionByZero Nothing,
+  $outOfRange Nothing
+] → Cause.
+
+Struct [$cause Cause, $position NaturalNumber] → Problem.
+
+# A tree and the tokens after its part of the text.
+Struct [$tree Expression, $rest (List of Token)] → Parsed.
+
+# Goes on with a valid value, or keeps the problem.
+core {
+  (Validated of (Type $from) or Problem) $result then (Block [$input from, $result (Validated of (Type $to) or Problem)]) $next
+} (Validated of to or Problem) {
+  result match [$valid {next of _}, $invalid {(Validated of to or Problem) [$invalid _]}]
+}.
+
+core {Char $character is in a number} Boolean {
+  ((character at least "0") and (character at most "9")) or (character equals ".")
+}.
+
+core {no Type $wanted because Cause $cause at NaturalNumber $position} (Validated of wanted or Problem) {
+  (Validated of wanted or Problem) [$invalid (Problem [$cause cause, $position position])]
+}.
+
+core {tokens of U8String $text} (List of Token) {
+  ((List of Char) of text) numbered → characters.
+  runs of characters where {(((_ $first) $item) is in a number) and (((_ $second) $item) is in a number)} → parts.
+  parts map {
+    _ → part.
+    Token [$text (U8String of (part map {_ $item})), $position ((first of part)! $index)]
+  }; keep {not ((_ $text) equals " ")}; followed by [Token [$text "", $position (length of text)]]
+}.
+
+core {operator U8String $text} Operator? {
+  (Map [$key U8String, $value Operator]) of [
+    [$key "+", $value (Operator [$add (nothing)])],
+    [$key "-", $value (Operator [$subtract (nothing)])],
+    [$key "*", $value (Operator [$multiply (nothing)])],
+    [$key "/", $value (Operator [$divide (nothing)])]
+  ]; at text
+}.
+
+core {precedence of Operator $operator} NaturalNumber {operator match [$add {1}, $subtract {1}, $multiply {2}, $divide {2}]}.
+
+# The number or the expression in parentheses that the tokens start with.
+core {operand in (List of Token) $tokens} (Validated of Parsed or Problem) {
+  (first of tokens)! → token.
+  tokens without first 1 → rest.
+  ((token $text) equals "(") match [
+    $true {
+      expression in rest from precedence 1; then {
+        _ → inner.
+        (first of (inner $rest))! → closing.
+        ((closing $text) equals ")") match [
+          $true {
+            (Validated of Parsed or Problem) [$valid (inner with [$rest ((inner $rest) without first 1)])]
+          },
+          $false {
+            no Parsed because (Cause [$parenthesisMissing (nothing)]) at (closing $position)
+          }
+        ]
+      }
+    },
+    $false {
+      Float64 from (token $text); match [
+        $none {no Parsed because (Cause [$operandMissing (nothing)]) at (token $position)},
+        $some {
+          (Validated of Parsed or Problem) [$valid (Parsed [$tree (Expression [$number _]), $rest rest])]
+        }
+      ]
+    }
+  ]
+}.
+
+# The longest expression that the tokens start with, whose operators outside parentheses have at least a precedence.
+core {expression in (List of Token) $tokens from precedence NaturalNumber $lowest} (Validated of Parsed or Problem) {operand in tokens; then {_ extended from precedence lowest}}.
+
+# An expression with the operators after it. Each one takes what is before it as its left side.
+core {Parsed $left extended from precedence NaturalNumber $lowest} (Validated of Parsed or Problem) {
+  (first of (left $rest))! → token.
+  (Validated of Parsed or Problem) [$valid left] → complete.
+  operator (token $text); match [
+    $none {complete},
+    $some {
+      _ → operator.
+      ((precedence of operator) less than lowest) match [
+        $true {complete},
+        $false {
+          expression in ((left $rest) without first 1) from precedence ((precedence of operator) plus 1)!; then {
+            _ → right.
+            Expression [
+              $operation [
+                $operator operator,
+                $position (token $position),
+                $left (left $tree),
+                $right (right $tree)
+              ]
+            ] → tree.
+            (Parsed [$tree tree, $rest (right $rest)]) extended from precedence lowest
+          }
+        }
+      ]
+    }
+  ]
+}.
+
+core {tree of U8String $text} (Validated of Expression or Problem) {
+  expression in (tokens of text) from precedence 1; then {
+    _ → parsed.
+    (first of (parsed $rest))! → token.
+    ((token $text) equals "") match [
+      $true {(Validated of Expression or Problem) [$valid (parsed $tree)]},
+      $false {
+        no Expression because (Cause [$operatorMissing (nothing)]) at (token $position)
+      }
+    ]
+  }
+}.
+
+core {value of Expression $tree} (Validated of Float64 or Problem) {
+  tree match [
+    $number {(Validated of Float64 or Problem) [$valid _]},
+    $operation {
+      _ → operation.
+      value of (operation $left); then {
+        _ → left.
+        value of (operation $right); then {left (operation $operator) _ at (operation $position)}
+      }
+    }
+  ]
+}.
+
+core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position} (Validated of Float64 or Problem) {
+  ((operator equals (Operator [$divide (nothing)])) and (right equals 0.0)) match [
+    $true {no Float64 because (Cause [$divisionByZero (nothing)]) at position},
+    $false {
+      operator match [
+        $add {left plus right},
+        $subtract {left minus right},
+        $multiply {left times right},
+        $divide {left divided by right}
+      ]; match [
+        $value {(Validated of Float64 or Problem) [$valid _]},
+        $overflow {no Float64 because (Cause [$outOfRange (nothing)]) at position},
+        $underflow {no Float64 because (Cause [$outOfRange (nothing)]) at position}
+      ]
+    }
+  ]
+}.
+
+core {explanation of Cause $cause} U8String {
+  cause match [
+    $operandMissing {"a number or `(` goes here"},
+    $operatorMissing {"an operator goes here"},
+    $parenthesisMissing {"a `)` goes here"},
+    $divisionByZero {"this divides by zero"},
+    $outOfRange {"this result is outside the range of the numbers"}
+  ]
+}.
+
+core {given (List of U8String) $arguments} (Validated of Integer) {
+  first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) limit.
+  (Validated of Integer) [$valid (limit match [$none {0}, $some {_}])]
+}.
+input {limit} (Validated of Integer) {program arguments; given _}.
+core {answer to U8String $text} U8String {
+  tree of text; then {value of _}; match [$valid {U8String of _}, $invalid {explanation of (_ $cause)}]
+}.
+core {long Integer $limit} TerminalText {
+  ((Integer of 0) until limit) map {(U8String of _) keeps "1+"}; separated by ""; joined with "1" → text. TerminalText of (answer to text)}.
+shell {main} Nothing {limit; match [$valid {_ → n. print (long n)}, $invalid {print (problem _)}]}.
+core {U8String $ignored keeps U8String $text} U8String {(ignored equals "") match [$true {""}, $false {text}]}.
+core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.

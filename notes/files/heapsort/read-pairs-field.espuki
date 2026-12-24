@@ -1,0 +1,5 @@
+core {total of (List of Integer) $items} Integer {
+  items fold from [$count 0, $total 0] {[$count ((_ $accumulated) $count), $total ((_ $item) plus 1)!]} → counted.
+  counted $total
+}.
+shell {main} Nothing {print (TerminalText of (U8String of (total of [1, 2])))}.

@@ -1,6 +1,6 @@
 # N-queens problem
 
-**Expected text.** `queens.py`, a Python script, tries all the permutations of 8 columns in order, so the first valid one is
+**Expected text.** `files/n-queens/queens.py`, a Python script, tries all the permutations of 8 columns in order, so the first valid one is
 the first solution from left to right. It also counts the solutions for sizes 1 to 9 that way. The count for size 10 (724)
 comes from OEIS A000170, which has the other counts too.
 

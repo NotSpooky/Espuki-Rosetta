@@ -1,0 +1,6 @@
+Map [$key NaturalNumber, $value Boolean] → Flags.
+core {works for (List of NaturalNumber) $numbers} Flags {
+  Flags of (numbers map {(Struct [$key NaturalNumber, $value Boolean]) [$key _, $value (true)]})
+}.
+core {fails for (List of NaturalNumber) $numbers} Flags {Flags of (numbers map {[$key _, $value (true)]})}.
+shell {main} Nothing {nothing}.

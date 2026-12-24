@@ -1,6 +1,6 @@
 # Knight's tour
 
-**Expected text.** A tour has many valid answers. `knight.py`, a Python script with its own search, uses the same rule (the
+**Expected text.** A tour has many valid answers. `files/knights-tour/knight.py`, a Python script with its own search, uses the same rule (the
 square with the fewest ways out first, ties by file and then rank) and gives the text for d1. A separate function checks
 that each number from 1 to 64 is there once, that 1 is at the start and that each move is legal. I ran both on what the
 program prints for all the 64 starting squares: all are legal and equal to the ones of the script.

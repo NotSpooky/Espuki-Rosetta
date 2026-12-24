@@ -1,0 +1,5 @@
+core {a (List of Integer) $items} (Map [$key NaturalNumber, $value Integer]) {
+  items numbered; map {[$key (_ $index), $value (_ $item)]} → entries.
+  (Map [$key NaturalNumber, $value Integer]) of entries
+}.
+shell {main} Nothing {print (TerminalText of (U8String of (length of (a [5, 6]))))}.

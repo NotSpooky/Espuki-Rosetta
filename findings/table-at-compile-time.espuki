@@ -1,0 +1,9 @@
+# The table takes about 100,000 steps. The sum of 5 items is computed at compile time, and the one of 20 is not.
+core {table} (List of Integer) {(0 until 100) map {(0 until 200) fold from _ {remainder of ((_ $accumulated) plus (_ $item))! divided by 1000}}}.
+core {sum until NaturalNumber $count} Integer {
+  ((NaturalNumber of 0) until count) fold from 0 {((_ $accumulated) plus ((table) at (_ $item)))!}
+}.
+shell {main} Nothing {
+  print (TerminalText of (U8String of (sum until 5))).
+  print (TerminalText of (U8String of (sum until 20))).
+}.

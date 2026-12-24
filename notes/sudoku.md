@@ -1,6 +1,6 @@
 # Sudoku
 
-**Expected text.** `sudoku.py`, a Python script, tries every digit that fits, so it counts all the solutions of the puzzle:
+**Expected text.** `files/sudoku/sudoku.py`, a Python script, tries every digit that fits, so it counts all the solutions of the puzzle:
 there is exactly one. It then checks each row, column and box of it, and that the digits of the puzzle are still there.
 
 **Speed.** The puzzle needs 18,936 grids in the script. The solution takes 0.02 s natively and 4 s in the interpreter,

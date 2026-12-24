@@ -1,0 +1,28 @@
+core {multiples of NaturalNumber $prime up to NaturalNumber $limit} (List of NaturalNumber) {
+  prime through (limit divided by prime); map {(_ times prime)!}
+}.
+core {sieve (Map [$key NaturalNumber, $value Nothing]) $left at NaturalNumber $number up to NaturalNumber $limit} (Map [$key NaturalNumber, $value Nothing]) {
+  ((number times number)! greater than limit) match [
+    $true {left},
+    $false {
+      (left at number) match [
+        $none {sieve left at ((number plus 1)!) up to limit},
+        $some {
+          multiples of number up to limit; fold from left {(_ $accumulated) without (_ $item)} → crossed.
+          sieve crossed at ((number plus 1)!) up to limit
+        }
+      ]
+    }
+  ]
+}.
+core {primes up to NaturalNumber $limit} (List of NaturalNumber) {
+  (NaturalNumber of 2) through limit; map {(Struct [$key NaturalNumber, $value Nothing]) [$key _, $value (nothing)]} → entries.
+  sieve ((Map [$key NaturalNumber, $value Nothing]) of entries) at 2 up to limit → left.
+  entries of left; map {_ $key}
+}.
+core {size from (List of U8String) $arguments} (Validated of NaturalNumber) {
+  (Validated of NaturalNumber) [$valid ((NaturalNumber from (arguments at 0))!)]
+}.
+input {size} (Validated of NaturalNumber) {program arguments; size from _}.
+core {report NaturalNumber $limit} TerminalText {TerminalText of (U8String of (length of (primes up to limit)))}.
+shell {main} Nothing {size; match [$valid {print (report _)}, $invalid {nothing}]}.

@@ -1,0 +1,11 @@
+# Walks a list by taking its first item off, once for each item.
+core {total of (List of Integer) $items onto Integer $total} Integer {
+  (first of items) match [$none {total}, $some {total of (items without first 1) onto (total plus _)!}]
+}.
+core {numbers up to (List of U8String) $arguments} (Validated of (List of Integer)) {
+  (first of arguments) match [$none {[]}, $some {1 through (Integer from _)!; map {remainder of _ divided by 10}}] → (List of Integer) numbers.
+  (Validated of (List of Integer)) [$valid numbers]
+}.
+input {numbers} (Validated of (List of Integer)) {program arguments; numbers up to _}.
+core {line of (List of Integer) $items} TerminalText {TerminalText of (U8String of (total of items onto 0))}.
+shell {main} Nothing {numbers; match [$valid {print (line of _)}, $invalid {nothing}]}.

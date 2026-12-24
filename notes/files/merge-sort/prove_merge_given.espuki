@@ -1,0 +1,47 @@
+import "proofs".
+core {merge of (List of Integer) $first and (List of Integer) $second onto (List of Integer) $merged} (List of Integer) {
+  (first of first) match [
+    $none {merged followed by second},
+    $some {
+      _ → firstItem.
+      (first of second) match [
+        $none {merged followed by first},
+        $some {
+          _ → secondItem.
+          (secondItem less than firstItem) match [
+            $true {merge of first and (second without first 1) onto (merged followed by [secondItem])},
+            $false {merge of (first without first 1) and second onto (merged followed by [firstItem])}
+          ]
+        }
+      ]
+    }
+  ]
+}.
+core {mergesorted (List of Integer) $items} (List of Integer) {
+  (length of items) divided by 2 → middle.
+  (middle equals 0) match [
+    $true {items},
+    $false {merge of (mergesorted (first middle of items)) and (mergesorted (items without first middle)) onto []}
+  ]
+}.
+
+core {merge length (List of Integer) $first and (List of Integer) $second onto (List of Integer) $merged} Property {
+  always ((length of (merge of first and second onto merged)) equals (((length of first) plus (length of second))! plus (length of merged))!)
+}.
+core {length kept (List of Integer) $items} Property {
+  (length of items) divided by 2 → middle.
+  (middle equals 0) match [
+    $true {always ((length of (mergesorted items)) equals (length of items))},
+    $false {
+      mergesorted (first middle of items) → first.
+      mergesorted (items without first middle) → second.
+      given (merge length first and second onto []) then {
+        given (length kept (first middle of items)) then {
+          given (length kept (items without first middle)) then {
+            always ((length of (mergesorted items)) equals (length of items))
+  }}}}]
+}.
+core {merge keeps the onto items (List of Integer) $first and (List of Integer) $second onto (List of Integer) $merged} Property {
+  always ((merge of first and second onto merged) equals (merged followed by (merge of first and second onto [])))
+}.
+core {never fails (List of Integer) $items} Property {mergesorted items → result. always (result equals result)}.

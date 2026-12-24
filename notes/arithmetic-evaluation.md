@@ -1,14 +1,14 @@
 # Arithmetic evaluation
 
-A Python script (`/tmp/rosetta/agent8/exp_arith.py`) made the expected trees and values with the parser of Python. I wrote
+A Python script (`files/arithmetic-evaluation/exp_arith.py`) made the expected trees and values with the parser of Python. I wrote
 the problems and their positions by hand. The minimal examples are in the same folder.
 
 ## Defects
 
 - `items without first 1` copies the rest of the list, also when nothing else holds the list. Taking 200,000 numbers one
-  by one from the front takes 1.4 s (`drain-front.espuki`), and from the end 0.002 s (`drain-back.espuki`).
+  by one from the front takes 1.4 s (`../findings/take-from-front.espuki`), and from the end 0.002 s (`files/arithmetic-evaluation/drain-back.espuki`).
 - My first parser kept the rest of the tokens after each part, as `tests/programs/expressions.espuki` does. Each open call
-  kept its copy (`arithmetic-with-copies.espuki`, and `long-expression.espuki` for the measurements). The solution keeps
+  kept its copy (`files/arithmetic-evaluation/arithmetic-with-copies.espuki`, and `files/arithmetic-evaluation/long-expression.espuki` for the measurements). The solution keeps
   one list and the index of the next token, although the guidelines prefer code without indices.
 
   | Additions in the text | With copies | With an index |

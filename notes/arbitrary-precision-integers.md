@@ -1,6 +1,6 @@
 # Arbitrary-precision integers (included)
 
-**Expected text.** `/tmp/rosetta/agent1/expected.py` computes `5**(4**(3**2))` in Python and asserts the first and last
+**Expected text.** `files/arbitrary-precision-integers/expected.py` computes `5**(4**(3**2))` in Python and asserts the first and last
 twenty digits that the task gives. The number has 183,231 digits.
 
 The task itself was easy: `LargeInteger` needs no configuration, and the native program takes about 0.1 s.
@@ -10,7 +10,7 @@ There is no `_ to the power _` for `LargeInteger`, `Integer` or `NaturalNumber`.
 The solution defines it by repeated squaring, in ten lines.
 
 ## Speed of very large integers
-`/tmp/rosetta/agent1/big.espuki` computes 5^n and does one more operation. The times leave out the power, except in its own
+`../findings/large-integer-text.espuki` computes 5^n and does one more operation. The times leave out the power, except in its own
 column. Python's times are from the same computer, which also ran other work, so all of them are approximate.
 
 | Digits | Power | To text | To text and back | Divided by 3^n | Python: power, text, division |

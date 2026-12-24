@@ -1,6 +1,6 @@
 # Ackermann function
 
-**Expected text.** `/tmp/rosetta/agent1/expected.py` computes the table in Python with the definition, and A(4, 1) and A(4, 2)
+**Expected text.** `files/ackermann-function/expected.py` computes the table in Python with the definition, and A(4, 1) and A(4, 2)
 with the known formula A(4, n) = 2^(2^...) - 3, which gives 2^16 - 3 and 2^65536 - 3. The program also asserts that its two
 functions agree on the table.
 
@@ -12,14 +12,14 @@ A(3, n) needs about 2^(n + 3) calls inside another. A(3, 13) = 65,533 works and 
     An assertion failed: At most 100000 calls can run one inside another, and this call would go past that.
 
 - The report names the call, its values and the callers, and says how many tail calls it left out. It is clear.
-- `/tmp/rosetta/agent1/depth.espuki` repeats it in one line of recursion. 99,997 calls work and 100,000 do not, in the native
+- `files/ackermann-function/depth.espuki` repeats it in one line of recursion. 99,997 calls work and 100,000 do not, in the native
   program and in the interpreter alike.
 - The limit is a constant of the compiler (`CALL_DEPTH_LIMIT`), and I found no option of `espuki` that raises it for one program.
 - The solution adds `large ackermann of _ and _`, which applies A(m - 1, _) in a loop and uses closed forms for the first
   rows. It gives A(4, 2), with 19,729 digits, and the whole program takes 0.24 s.
 
 ## Speed
-`/tmp/rosetta/agent1/ack.espuki` has the definition with both types of number. Native times:
+`files/ackermann-function/ack.espuki` has the definition with both types of number. Native times:
 
 | Call | `NaturalNumber` | `LargeInteger` |
 |---|---|---|

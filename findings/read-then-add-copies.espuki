@@ -1,0 +1,14 @@
+# Each step reads an item of $items and then adds one.
+Struct [$previous U8String, $items (List of U8String)] → Growth.
+core {Growth $growth and NaturalNumber $number} Growth {
+  (growth $items) at (number divided by 2) → found.
+  growth with [$items ((growth $items) followed by [(U8String of number)])]; _ with [$previous found]
+}.
+core {grown to NaturalNumber $count} NaturalNumber {
+  ((NaturalNumber of 0) until count) fold from (Growth [$previous "0", $items ["0"]]) {(_ $accumulated) and (_ $item)} → growth.
+  ((length of (growth $previous)) plus (length of (growth $items)))!
+}.
+core {accepted (List of U8String) $a} (Validated of NaturalNumber) {(Validated of NaturalNumber) [$valid (NaturalNumber from (a at 0))!]}.
+input {size} (Validated of NaturalNumber) {program arguments; accepted _}.
+core {shown NaturalNumber $n} TerminalText {TerminalText of (U8String of (grown to n))}.
+shell {main} Nothing {size; match [$valid {print (shown _)}, $invalid {nothing}]}.
