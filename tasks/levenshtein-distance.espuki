@@ -1,0 +1,59 @@
+# https://rosettacode.org/wiki/Levenshtein_distance
+#
+# The Levenshtein distance between two texts is the smallest number of edits that turn one into the other, where an edit
+# inserts, deletes or replaces one character. Show the distance between "kitten" and "sitting". The page also gives the
+# distance between "rosettacode" and "raisethysword", and says that reversing both texts does not change the distance.
+
+# The distances to each start of the target, from the empty one to the whole target, after one more character of the
+# source. `above` has the ones before that character.
+core {
+  distances after Char $character from (List of NaturalNumber) $above to (List of Char) $target
+} (List of NaturalNumber) {
+  (above without last 1) paired with (above without first 1); paired with target; fold from [((first of above)! plus 1)!] {
+    _ → step.
+    step $accumulated → row.
+    (step $item) $first → neighbors.
+    (((step $item) $second) equals character) match [$true {0}, $false {1}] → NaturalNumber replacement.
+    # The last edit replaces or keeps a character, deletes one, or inserts one.
+    [
+      ((neighbors $first) plus replacement)!,
+      ((neighbors $second) plus 1)!,
+      ((last of row)! plus 1)!
+    ] → edits.
+    row followed by [(minimum of edits)!]
+  }
+}.
+
+core {distance from U8String $source to U8String $target} NaturalNumber {
+  (List of Char) of target → characters.
+  (List of Char) of source; fold from (0 through (length of characters)) {distances after (_ $item) from (_ $accumulated) to characters}; (last of _)!
+}.
+
+core {backwards U8String $text} U8String {U8String of (reversed ((List of Char) of text))}.
+
+core {line for U8String $source and U8String $target} U8String {
+  U8String of (distance from source to target) → forwards.
+  U8String of (distance from (backwards source) to (backwards target)) → reversedDistance.
+  [
+    "\"",
+    source,
+    "\" to \"",
+    target,
+    "\": ",
+    forwards,
+    ", reversed: ",
+    reversedDistance
+  ] separated by ""
+}.
+
+core {report} TerminalText {
+  [
+    line for "kitten" and "sitting",
+    line for "rosettacode" and "raisethysword",
+    line for "" and "four",
+    line for "año" and "ano",
+    line for "日本語" and "日本"
+  ] separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report)}.

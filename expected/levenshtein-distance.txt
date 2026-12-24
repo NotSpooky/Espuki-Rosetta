@@ -1,0 +1,5 @@
+"kitten" to "sitting": 3, reversed: 3
+"rosettacode" to "raisethysword": 8, reversed: 8
+"" to "four": 4, reversed: 4
+"año" to "ano": 1, reversed: 1
+"日本語" to "日本": 1, reversed: 1
