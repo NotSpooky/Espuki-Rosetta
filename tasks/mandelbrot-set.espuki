@@ -1,0 +1,44 @@
+# https://rosettacode.org/wiki/Mandelbrot_set
+#
+# Draws the Mandelbrot set with characters: the complex numbers c for which z = z² + c, from z = c, always stays near 0.
+# A z farther than 2 from 0 never comes back, so a point that stays within 2 for 1000 steps counts as part of the set.
+
+Struct [$real Float64, $imaginary Float64] → Complex.
+
+# How many steps z stays within 2 of 0, up to a limit.
+core {
+  steps of Complex $point from Complex $z after NaturalNumber $steps up to NaturalNumber $limit
+} NaturalNumber {
+  ((z $real) times (z $real))! → realSquare.
+  ((z $imaginary) times (z $imaginary))! → imaginarySquare.
+  ((steps equals limit) or ((realSquare plus imaginarySquare)! greater than 4.0)) match [
+    $true {steps},
+    $false {
+      Complex [
+        $real ((realSquare minus imaginarySquare)! plus (point $real))!,
+        $imaginary (((2.0 times (z $real))! times (z $imaginary))! plus (point $imaginary))!
+      ] → next.
+      steps of point from next after (steps plus 1)! up to limit
+    }
+  ]
+}.
+
+# `#` for a point of the set, and for the others a darker character the longer they stay near 0.
+core {character of Complex $point} Char {
+  steps of point from point after 0 up to 1000 → steps.
+  (List of Char) of " .:-=+*%@" → shades.
+  (steps equals 1000) match [$true {"#"}, $false {shades at (minimum of [steps, 8])!}]
+}.
+
+# The imaginary part goes from -1.2 to 1.2 in steps of 0.1, one for each line, and the real part from -2.2 to 0.8 in steps
+# of 0.05, since a character is about twice as high as it is wide.
+core {drawing} TerminalText {
+  (Integer of -12) through 12; map {
+    ((exact Float64 of _) divided by 10.0)! → imaginary.
+    (Integer of -44) through 16; map {
+      character of (Complex [$real ((exact Float64 of _) divided by 20.0)!, $imaginary imaginary])
+    }; U8String of _
+  }; separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (drawing)}.
