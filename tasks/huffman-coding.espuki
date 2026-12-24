@@ -1,0 +1,86 @@
+# https://rosettacode.org/wiki/Huffman_coding
+#
+# Give each character of "this is an example for huffman encoding" a code of zeros and ones, shorter for the characters that
+# appear more often, so that no code is the start of another one. The codes come from a tree that joins the two lightest
+# nodes until one is left.
+#
+# Several trees can be equally good. Here, of two nodes with the same weight, the one that was made first leaves the queue
+# first, and the characters start in the order of their code points. The first node that leaves takes the 0.
+import "algorithms" only [{boundary in _ where _}].
+
+Sum [$leaf Char, $branch (Struct [$zero Tree, $one Tree])] → Tree.
+
+Struct [$weight NaturalNumber, $tree Tree] → Node.
+
+Struct [$character Char, $weight NaturalNumber, $code U8String] → CodeRow.
+
+Map [$key Char, $value NaturalNumber] → Counts.
+
+core {counts of U8String $text} Counts {
+  ((List of Char) of text) fold from (Counts of []) {
+    _ → step.
+    ((step $accumulated) at (step $item)) match [$none {NaturalNumber of 1}, $some {(_ plus 1)!}] → count.
+    (step $accumulated) with (step $item) as count
+  }
+}.
+
+# The queue with a node in its place: after the nodes that are not heavier, which were there before it.
+core {(List of Node) $queue with node Node $node} (List of Node) {
+  boundary in queue where {(_ $weight) at most (node $weight)} → position.
+  ((first position of queue) followed by [node]) followed by (queue without first position)
+}.
+
+# The tree of a queue whose nodes go from the lightest to the heaviest, or nothing for an empty queue.
+core {tree of (List of Node) $queue} Tree? {
+  ((length of queue) at most 1) match [
+    $true {(first of queue) match [$none {nothing}, $some {_ $tree}]},
+    $false {
+      queue at 0 → zero.
+      queue at 1 → one.
+      Tree [$branch [$zero (zero $tree), $one (one $tree)]] → joined.
+      tree of ((queue without first 2) with node (Node [$weight ((zero $weight) plus (one $weight))!, $tree joined]))
+    }
+  ]
+}.
+
+core {codes in Tree $tree after U8String $prefix with Counts $counts} (List of CodeRow) {
+  tree match [
+    $leaf {
+      _ → character.
+      # The tree of a text with a single character has no branches, and its code still needs a digit.
+      (prefix equals "") match [$true {"0"}, $false {prefix}] → code.
+      [CodeRow [$character character, $weight (counts at character)!, $code code]]
+    },
+    $branch {
+      _ → branch.
+      (codes in (branch $zero) after (prefix joined with "0") with counts) followed by (codes in (branch $one) after (prefix joined with "1") with counts)
+    }
+  ]
+}.
+
+# The codes from the shortest to the longest.
+core {huffman codes of U8String $text} (List of CodeRow) {
+  counts of text → counts.
+  (entries of counts) map {Node [$weight (_ $value), $tree (Tree [$leaf (_ $key)])]}; sorted by {_ $weight} → queue.
+  (tree of queue) match [$none {[]}, $some {codes in _ after "" with counts}]; sorted by {length of (_ $code)}
+}.
+
+core {report for U8String $text} TerminalText {
+  huffman codes of text → rows.
+  rows fold from (NaturalNumber of 0) {
+    _ → step.
+    ((step $accumulated) plus (((step $item) $weight) times (length of ((step $item) $code)))!)!
+  } → bits.
+  rows map {
+    ["\"", U8String of (_ $character), "\" ", U8String of (_ $weight), " ", _ $code] separated by ""
+  } → lines.
+  (lines followed by [
+    [
+      U8String of bits,
+      " bits in place of ",
+      U8String of ((length of text) times 8)!
+    ] separated by ""
+  ]) separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report for "this is an example for huffman encoding")}.

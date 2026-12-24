@@ -1,0 +1,52 @@
+# https://rosettacode.org/wiki/CRC-32
+#
+# Compute the CRC-32 checksum that gzip and PNG use, without a library for it: the lowest bit goes first, the checksum
+# starts with all its bits set, and its bits are inverted at the end. Show it for "The quick brown fox jumps over the lazy dog".
+import "encodings" only [{hexadecimal text of _}, {_ bytes of _}].
+
+import "streams" only [{utf8 bytes of _}].
+
+core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
+
+core {word} Type {Bounded [$minimum 0, $maximum 4294967295]}.
+
+# A checksum after one more bit: a 1 that leaves it changes the others by the polynomial, written from its lowest bit.
+core {(word) $checksum after a bit} (word) {
+  checksum divided by 2 → rest.
+  ((checksum bitwise and 1) equals 1) match [$true {rest bitwise xor 3988292384}, $false {rest}]
+}.
+
+# What each byte does to a checksum. The compiler computes the table, so the program only holds its numbers.
+core {checksums of bytes} (List of (word)) {
+  (0 through 255) map {
+    ((byte) of _)! → (word) first.
+    (0 until 8) fold from first {(_ $accumulated) after a bit}
+  }
+}.
+
+core {crc32 of (List of (byte)) $bytes} (word) {
+  checksums of bytes → table.
+  bytes fold from ((word) of 4294967295) {
+    _ → step.
+    step $accumulated → checksum.
+    (checksum bitwise xor (step $item)) bitwise and 255 → position.
+    (checksum divided by 256) bitwise xor (table at (NaturalNumber of position))
+  }; _ bitwise xor 4294967295
+}.
+
+core {line for U8String $text} U8String {
+  crc32 of (utf8 bytes of text) → checksum.
+  [
+    hexadecimal text of (4 bytes of (NaturalNumber of checksum)),
+    "  \"",
+    text,
+    "\""
+  ] separated by ""
+}.
+
+core {report} TerminalText {
+  # The checksum of "123456789" is the usual test of an implementation.
+  ["The quick brown fox jumps over the lazy dog", "123456789", ""] map {line for _}; separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report)}.

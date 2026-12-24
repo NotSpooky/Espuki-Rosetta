@@ -1,0 +1,94 @@
+# https://rosettacode.org/wiki/LZW_compression
+#
+# Compress data with the Lempel-Ziv-Welch algorithm, and get the data back from the codes alone. The codes 0 to 255 are
+# the bytes. Each code that the compressor writes adds a sequence to the dictionary: the one of the code and the next byte.
+import "streams" only [{text from _}, {utf8 bytes of _}].
+
+core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
+
+# The keys of the dictionary join the code of a sequence and the byte after it in one number.
+Struct [
+  $codes (List of NaturalNumber),
+  $prefix NaturalNumber,
+  $dictionary (Map [$key NaturalNumber, $value NaturalNumber])
+] → Compression.
+
+# The sequences are at the positions of their codes.
+Struct [
+  $bytes (List of (byte)),
+  $previous (List of (byte)),
+  $sequences (List of (List of (byte)))
+] → Decompression.
+
+core {Compression $compression after (byte) $next} Compression {
+  compression $prefix → prefix.
+  ((prefix times 256) plus (NaturalNumber of next))! → key.
+  ((compression $dictionary) at key) match [
+    $some {compression with [$prefix _]},
+    $none {
+      (256 plus (length of (compression $dictionary)))! → newCode.
+      compression with [
+        $codes ((compression $codes) followed by [prefix]),
+        $prefix (NaturalNumber of next),
+        $dictionary ((compression $dictionary) with key as newCode)
+      ]
+    }
+  ]
+}.
+
+core {compressed (List of (byte)) $bytes} (List of NaturalNumber) {
+  (first of bytes) match [
+    $none {[]},
+    $some {
+      (bytes without first 1) fold from (Compression [$codes [], $prefix (NaturalNumber of _), $dictionary []]) {(_ $accumulated) after (_ $item)} → compression.
+      (compression $codes) followed by [compression $prefix]
+    }
+  ]
+}.
+
+# The compressor can use the sequence that it just added, which the decompressor does not have yet: it is the previous
+# sequence and its own first byte.
+core {bytes of NaturalNumber $code in Decompression $decompression} (List of (byte)) {
+  decompression $previous → previous.
+  (code less than (length of (decompression $sequences))) match [
+    $true {(decompression $sequences) at code},
+    $false {previous followed by (first 1 of previous)}
+  ]
+}.
+
+core {Decompression $decompression after code NaturalNumber $code} Decompression {
+  bytes of code in decompression → sequence.
+  decompression $previous → previous.
+  # The first code adds no sequence, since no code comes before it.
+  ((length of previous) equals 0) match [$true {[]}, $false {[previous followed by (first 1 of sequence)]}] → (List of (List of (byte))) added.
+  # One field at a time: with all of them in one `with`, a megabyte took about five times as long.
+  decompression with [$bytes ((decompression $bytes) followed by sequence)]; _ with [$sequences ((_ $sequences) followed by added)]; _ with [$previous sequence]
+}.
+
+# The bytes of some codes, or nothing when the compressor cannot write them: the first code is a byte, and each code
+# after it can use one more sequence.
+core {decompressed (List of NaturalNumber) $codes} (List of (byte))? {
+  ((codes numbered) all {(_ $item) at most (255 plus (_ $index))!}) match [
+    $false {nothing},
+    $true {
+      Decompression [$bytes [], $previous [], $sequences ((0 through 255) map {[((byte) of _)!]})] → start.
+      codes fold from start {(_ $accumulated) after code (_ $item)}; _ $bytes
+    }
+  ]
+}.
+
+core {text of (List of NaturalNumber) $codes} U8String {
+  (decompressed codes) match [$none {nothing}, $some {text from _}]; match [$none {"these codes are not a text"}, $some {_}]
+}.
+
+core {lines for U8String $text} U8String {
+  compressed (utf8 bytes of text) → codes.
+  [text, codes map {U8String of _}; separated by " ", text of codes] separated by "\n"
+}.
+
+core {report} TerminalText {
+  # The last code of the second text is the sequence that the compressor just added.
+  [lines for "TOBEORNOTTOBEORTOBEORNOT", lines for "ABABABA", text of [65, 300]] separated by "\n"; TerminalText of _
+}.
+
+shell {main} Nothing {print (report)}.
