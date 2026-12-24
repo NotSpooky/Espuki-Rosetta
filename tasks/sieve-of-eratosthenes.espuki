@@ -5,9 +5,6 @@
 
 import "algorithms" only [{_ taken while _}].
 
-# The numbers that no prime has crossed out. A list cannot change one of its items, and a map can lose one of its keys.
-Map [$key NaturalNumber, $value Nothing] → Candidates.
-
 core {
   numbers from NaturalNumber $first up to NaturalNumber $limit by NaturalNumber $step
 } (List of NaturalNumber) {
@@ -23,18 +20,20 @@ core {
 core {
   sieve of (List of NaturalNumber) $numbers up to NaturalNumber $limit crossing one of every NaturalNumber $stride multiples
 } (List of NaturalNumber) {
-  Candidates of (numbers map {(Struct [$key NaturalNumber, $value Nothing]) [$key _, $value nothing]}) → candidates.
+  # Whether each number, from 0 to the limit, is not crossed out.
+  (0 through limit) map {true} → (List of Boolean) candidates.
   numbers taken while {(_ times _)! at most limit}; fold from candidates {
     _ → step.
     step $item → number.
     step $accumulated → left.
     (left at number) match [
-      $none {left},
-      $some {
-        numbers from (number times number)! up to limit by (number times stride)!; fold from left {(_ $accumulated) without (_ $item)}
+      $false {left},
+      $true {
+        numbers from (number times number)! up to limit by (number times stride)!; fold from left {(_ $accumulated) with (_ $item) as false}
       }
     ]
-  }; entries of _; map {_ $key}
+  } → left.
+  numbers keep {left at _}
 }.
 
 core {primes up to NaturalNumber $limit} (List of NaturalNumber) {

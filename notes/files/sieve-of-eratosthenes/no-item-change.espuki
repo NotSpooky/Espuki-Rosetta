@@ -1,3 +1,0 @@
-# There is no operation that gives a list with one item replaced.
-core {crossed (List of Boolean) $flags at NaturalNumber $index} (List of Boolean) {flags with index as (false)}.
-shell {main} Nothing {nothing}.

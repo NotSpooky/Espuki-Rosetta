@@ -1,25 +1,18 @@
+# The heapsort of the task for integers, with a property: it gives as many items as it gets.
 import "proofs".
-# https://rosettacode.org/wiki/Sorting_algorithms/Heapsort
-#
-# Sort a collection of integers with heapsort: arrange it as a binary heap, where no item is less than its two children,
-# then swap the root, which is the largest item, with the last item of the heap, and repair the heap without that place.
-#
-# A list cannot change the item at a position, so the heap is a map from each position to its item.
-
-# The types whose values have an order: the ones with a function `_ less than _`.
 
 core {
-  swap NaturalNumber $first and NaturalNumber $second in (Map [$key NaturalNumber, $value Integer]) $heap
-} (Map [$key NaturalNumber, $value Integer]) {
-  (heap at first)! → firstItem.
-  (heap at second)! → secondItem.
+  swap NaturalNumber $first and NaturalNumber $second in (List of Integer) $heap
+} (List of Integer) {
+  heap at first → firstItem.
+  heap at second → secondItem.
   (heap with first as secondItem) with second as firstItem
 }.
 
 # The heap of the first `size` positions after the item at `root` goes down to its place. Below the root it is a heap.
 core {
-  sift down NaturalNumber $root in (Map [$key NaturalNumber, $value Integer]) $heap of size NaturalNumber $size
-} (Map [$key NaturalNumber, $value Integer]) {
+  sift down NaturalNumber $root in (List of Integer) $heap of size NaturalNumber $size
+} (List of Integer) {
   ((root times 2)! plus 1)! → left.
   (left plus 1)! → right.
   (left less than size) match [
@@ -27,11 +20,11 @@ core {
     $true {
       (right less than size) match [
         $true {
-          ((heap at left)! less than (heap at right)!) match [$true {right}, $false {left}]
+          ((heap at left) less than (heap at right)) match [$true {right}, $false {left}]
         },
         $false {left}
       ] → child.
-      ((heap at root)! less than (heap at child)!) match [
+      ((heap at root) less than (heap at child)) match [
         $true {sift down child in (swap root and child in heap) of size size},
         $false {heap}
       ]
@@ -41,16 +34,21 @@ core {
 
 core {heapsorted (List of Integer) $items} (List of Integer) {
   length of items → size.
-  (Map [$key NaturalNumber, $value Integer]) of (items numbered; map {
-    (Struct [$key NaturalNumber, $value Integer]) [$key (_ $index), $value (_ $item)]
-  }) → unordered.
   # The parents, from the last one to the root.
-  reversed ((NaturalNumber of 0) until (size divided by 2)); fold from unordered {sift down (_ $item) in (_ $accumulated) of size size} → heap.
-  reversed ((NaturalNumber of 1) until size); fold from heap {
+  reversed ((NaturalNumber of 0) until (size divided by 2)); fold from items {sift down (_ $item) in (_ $accumulated) of size size} → heap.
+  reversed (1 until size); fold from heap {
     _ → step.
     sift down 0 in (swap 0 and (step $item) in (step $accumulated)) of size (step $item)
-  } → sorted.
-  entries of sorted; map {_ $value}
+  }
 }.
 
-core {length kept (List of Integer) $items} Property {always ((length of (heapsorted items)) equals (length of items))}.
+core {swap keeps the length (List of Integer) $heap NaturalNumber $first NaturalNumber $second} Property {
+  ((first less than (length of heap)) and (second less than (length of heap))) match [
+    $false {always true},
+    $true {always ((length of (swap first and second in heap)) equals (length of heap))}
+  ]
+}.
+
+core {length kept (List of Integer) $items} Property {
+  always ((length of (heapsorted items)) equals (length of items))
+}.

@@ -19,7 +19,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Need | Example |
 |---|---|
-| Change the item at a position of a list | `list-replace` |
 | Structs as keys of a map | `struct-key` |
 | Generic types that contain themselves, such as a tree of any type | `recursive-parametrized-type` |
 | Nested patterns, and an arm for all other cases in `match` | `nested-pattern` |
