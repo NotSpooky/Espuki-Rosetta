@@ -20,14 +20,14 @@ core {small of NaturalNumber $m and NaturalNumber $n} NaturalNumber {
     }
   ]
 }.
-core {numbers in (List of U8String) $arguments} (Validated of (List of NaturalNumber)) {
-  (Validated of (List of NaturalNumber)) [$valid (arguments map {(NaturalNumber from _)!})]
+core {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
+  (Result of (List of NaturalNumber)) [$succeeded (arguments map {(NaturalNumber from _)!})]
 }.
-input {numbers} (Validated of (List of NaturalNumber)) {program arguments; numbers in _}.
+input {numbers} (Result of (List of NaturalNumber)) {program arguments; numbers in _}.
 core {report (List of NaturalNumber) $numbers} TerminalText {
   ((numbers at 0) equals 0) match [
     $true {U8String of (ackermann of (numbers at 1) and (LargeInteger of (numbers at 2)))},
     $false {U8String of (small of (numbers at 1) and (numbers at 2))}
   ]; TerminalText of _
 }.
-shell {main} Nothing {numbers; match [$valid {print (report _)}, $invalid {nothing}]}.
+shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {nothing}]}.

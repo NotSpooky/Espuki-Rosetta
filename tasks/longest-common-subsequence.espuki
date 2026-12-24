@@ -26,7 +26,7 @@ core {Subsequence $before then Char $character} Subsequence {
 core {
   row after Char $character from (List of Subsequence) $above for (List of Char) $other
 } (List of Subsequence) {
-  (above without last 1) paired with (above without first 1); paired with other; fold from [Subsequence [$empty (nothing)]] {
+  (above without last 1) paired with (above without first 1); paired with other; fold from [Subsequence [$empty nothing]] {
     _ → step.
     step $accumulated → row.
     (step $item) $first → neighbors.
@@ -49,7 +49,7 @@ core {characters of Subsequence $subsequence with (List of Char) $after} (List o
 core {longest common subsequence of U8String $first and U8String $second} U8String {
   (List of Char) of second → other.
   # An empty start of the first text has nothing in common with any start of the second one.
-  (0 through (length of other)) map {Subsequence [$empty (nothing)]} → noneInCommon.
+  (0 through (length of other)) map {Subsequence [$empty nothing]} → noneInCommon.
   (List of Char) of first; fold from noneInCommon {row after (_ $item) from (_ $accumulated) for other} → finalRow.
   U8String of (characters of (last of finalRow)! with [])
 }.
@@ -75,4 +75,4 @@ core {report} TerminalText {
   ] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

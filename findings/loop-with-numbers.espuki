@@ -16,11 +16,11 @@ core {
     }
   ]
 }.
-core {given (List of U8String) $arguments} (Validated of Integer) {
+core {given (List of U8String) $arguments} (Result of Integer) {
   first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) size.
-  (Validated of Integer) [$valid (size match [$none {100}, $some {_}])]
+  (Result of Integer) [$succeeded (size match [$none {100}, $some {_}])]
 }.
-input {size} (Validated of Integer) {program arguments; given _}.
+input {size} (Result of Integer) {program arguments; given _}.
 core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
 core {total for Integer $size} TerminalText {
   (exact Float64 of size) → scale.
@@ -34,4 +34,4 @@ core {total for Integer $size} TerminalText {
     }
   }; TerminalText of (U8String of _)
 }.
-shell {main} Nothing {size; match [$valid {print (total for _)}, $invalid {print (problem _)}]}.
+shell {main} Nothing {size; match [$succeeded {print (total for _)}, $failed {print (problem _)}]}.

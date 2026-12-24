@@ -21,7 +21,7 @@ the problems and their positions by hand. The minimal examples are in the same f
 
 ## What is missing
 
-- Nothing passes a problem on. Each step that can fail needs a `match` whose `$invalid` arm builds the same problem
+- Nothing passes a problem on. Each step that can fail needs a `match` whose `$failed` arm builds the same problem
   again, so a parser becomes a pyramid of matches. I wrote a generic function, `_ then {...}`, that runs the block only
   for a valid value. The compiler finds both of its types from the block. It would fit in the standard library.
 - `Sum` variants without data need `Cause [$divisionByZero (nothing)]`, and there is no shorter form.

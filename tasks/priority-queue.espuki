@@ -96,11 +96,11 @@ core {
 }.
 
 core {chores} TaskQueue {
-  (TaskQueue [$empty (nothing)]) with "Clear drains" at priority 3; with "Feed cat" at priority 4; with "Make tea" at priority 5
+  (TaskQueue [$empty nothing]) with "Clear drains" at priority 3; with "Feed cat" at priority 4; with "Make tea" at priority 5
 }.
 
 core {paperwork} TaskQueue {
-  (TaskQueue [$empty (nothing)]) with "Solve RC tasks" at priority 1; with "Tax return" at priority 2
+  (TaskQueue [$empty nothing]) with "Solve RC tasks" at priority 1; with "Tax return" at priority 2
 }.
 
 core {top line for TaskQueue $queue} U8String {
@@ -108,7 +108,7 @@ core {top line for TaskQueue $queue} U8String {
 }.
 
 core {task report} TerminalText {
-  merge (chores) with (paperwork) → everything.
+  merge chores with paperwork → everything.
   ((List of (Prioritized U8String)) of []) followed by all of everything; map {[U8String of (_ $priority), _ $item] separated by " "} → lines.
   TerminalText of (([top line for everything] followed by lines) separated by "\n")
 }.
@@ -121,7 +121,7 @@ core {NaturalNumber $count random numbers from Integer $seed} (List of Integer) 
 # Many random priorities: the item of each one is its position.
 core {random report for NaturalNumber $count} TerminalText {
   count random numbers from 1; map {remainder of _ divided by 1000000} → priorities.
-  priorities numbered; fold from (NumberQueue [$empty (nothing)]) {(_ $accumulated) with ((_ $item) $index) at priority ((_ $item) $item)} → everything.
+  priorities numbered; fold from (NumberQueue [$empty nothing]) {(_ $accumulated) with ((_ $item) $index) at priority ((_ $item) $item)} → everything.
   ((List of (Prioritized NaturalNumber)) of []) followed by all of everything → taken.
   ((taken map {_ $priority}) equals (reversed (sorted priorities))) match [$true {"in order"}, $false {"NOT in order"}] → result.
   first 5 of taken; map {U8String of (_ $priority)}; separated by " " → highest.

@@ -19,7 +19,7 @@ Struct [$pattern (List of Char), $replacement (List of Char), $isLast Boolean] �
 Struct [$lineNumber NaturalNumber, $line U8String] → SyntaxProblem.
 
 # The rules of a ruleset in their order, or the first line that is wrong.
-core {reading} Type {Validated of (List of Rule) or SyntaxProblem}.
+core {reading} Type {Result of (List of Rule) or SyntaxProblem}.
 
 core {Char $character is whitespace} Boolean {[Char of " ", Char of "\t"] contains character}.
 
@@ -46,22 +46,22 @@ core {rule in U8String $line} Rule? {
 
 core {Char? $character is some whitespace} Boolean {character match [$none {false}, $some {_ is whitespace}]}.
 
-core {rules in U8String $ruleset} (reading) {
+core {rules in U8String $ruleset} reading {
   ruleset split by "\n"; numbered; keep {
     (_ $item) → line.
     not ((line equals "") or (line starts with "#"))
-  }; fold from ((reading) [$valid []]) {
+  }; fold from (reading [$succeeded []]) {
     _ → step.
     step $item → numberedLine.
     step $accumulated; match [
-      $invalid {(reading) [$invalid _]},
-      $valid {
+      $failed {reading [$failed _]},
+      $succeeded {
         _ → rules.
         rule in (numberedLine $item); match [
-          $some {(reading) [$valid (rules followed by [_])]},
+          $some {reading [$succeeded (rules followed by [_])]},
           $none {
             SyntaxProblem [$lineNumber ((numberedLine $index) plus 1)!, $line (numberedLine $item)] → problem.
-            (reading) [$invalid problem]
+            reading [$failed problem]
           }
         ]
       }
@@ -84,8 +84,8 @@ core {(List of Char) $text rewritten by (List of Rule) $rules} (List of Char) {
 
 core {result of U8String $ruleset on U8String $text} U8String {
   rules in ruleset; match [
-    $valid {U8String of (((List of Char) of text) rewritten by _)},
-    $invalid {
+    $succeeded {U8String of (((List of Char) of text) rewritten by _)},
+    $failed {
       ["line ", U8String of (_ $lineNumber), " is not a rule: ", _ $line] separated by ""
     }
   ]
@@ -200,4 +200,4 @@ core {report} TerminalText {
   examples; map {[_ $text, "\n  -> ", result of (_ $ruleset) on (_ $text)] separated by ""}; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

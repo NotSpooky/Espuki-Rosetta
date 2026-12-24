@@ -14,7 +14,7 @@ core {
   (limit less than first) match [
     $true {[]},
     $false {
-      (NaturalNumber of 0) through ((limit minus first)! divided by step); map {(first plus (_ times step)!)!}
+      0 through ((limit minus first)! divided by step); map {(first plus (_ times step)!)!}
     }
   ]
 }.
@@ -23,7 +23,7 @@ core {
 core {
   sieve of (List of NaturalNumber) $numbers up to NaturalNumber $limit crossing one of every NaturalNumber $stride multiples
 } (List of NaturalNumber) {
-  Candidates of (numbers map {(Struct [$key NaturalNumber, $value Nothing]) [$key _, $value (nothing)]}) → candidates.
+  Candidates of (numbers map {(Struct [$key NaturalNumber, $value Nothing]) [$key _, $value nothing]}) → candidates.
   numbers taken while {(_ times _)! at most limit}; fold from candidates {
     _ → step.
     step $item → number.

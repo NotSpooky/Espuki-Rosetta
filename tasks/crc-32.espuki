@@ -11,22 +11,22 @@ core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
 core {word} Type {Bounded [$minimum 0, $maximum 4294967295]}.
 
 # A checksum after one more bit: a 1 that leaves it changes the others by the polynomial, written from its lowest bit.
-core {(word) $checksum after a bit} (word) {
+core {(word) $checksum after a bit} word {
   checksum divided by 2 → rest.
   ((checksum bitwise and 1) equals 1) match [$true {rest bitwise xor 3988292384}, $false {rest}]
 }.
 
 # What each byte does to a checksum. The compiler computes the table, so the program only holds its numbers.
-core {checksums of bytes} (List of (word)) {
+core {checksums of bytes} (List of word) {
   (0 through 255) map {
-    ((byte) of _)! → (word) first.
+    (byte of _)! → word first.
     (0 until 8) fold from first {(_ $accumulated) after a bit}
   }
 }.
 
-core {crc32 of (List of (byte)) $bytes} (word) {
+core {crc32 of (List of byte) $bytes} word {
   checksums of bytes → table.
-  bytes fold from ((word) of 4294967295) {
+  bytes fold from (word of 4294967295) {
     _ → step.
     step $accumulated → checksum.
     (checksum bitwise xor (step $item)) bitwise and 255 → position.
@@ -49,4 +49,4 @@ core {report} TerminalText {
   ["The quick brown fox jumps over the lazy dog", "123456789", ""] map {line for _}; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

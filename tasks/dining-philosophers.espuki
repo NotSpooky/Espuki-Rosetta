@@ -21,9 +21,9 @@ core {fork NaturalNumber $number} Fork {Fork [$number number]}.
 core {fork numbers for (List of Philosopher) $philosophers} (List of NaturalNumber) {philosophers numbered; map {_ $index}}.
 
 core {philosophers who take the left fork first} (List of Philosopher) {
-  (names) numbered; map {
+  names numbered; map {
     _ → seat.
-    remainder of ((seat $index) plus 1)! divided by (length of (names)) → right.
+    remainder of ((seat $index) plus 1)! divided by (length of names) → right.
     Philosopher [$name (seat $item), $firstFork (seat $index), $secondFork right]
   }
 }.
@@ -41,14 +41,12 @@ core {NaturalNumber $eaten reaches NaturalNumber $meals} Boolean {eaten at least
 core {next after NaturalNumber $number} NaturalNumber {(number plus 1)!}.
 
 # A few milliseconds from a random byte.
-core {pause from (List of (Bounded [$minimum 0, $maximum 255])) $bytes} (Validated of NaturalNumber) {
-  (Validated of NaturalNumber) [$valid (NaturalNumber of (remainder of (bytes at 0) divided by 4))]
-}.
+core {pause from (List of (Bounded [$minimum 0, $maximum 255])) $bytes} (Result of NaturalNumber) {[$succeeded (NaturalNumber of (remainder of (bytes at 0) divided by 4))]}.
 
-input {random pause} (Validated of NaturalNumber) {pause from (1 random bytes)}.
+input {random pause} (Result of NaturalNumber) {pause from (1 random bytes)}.
 
 shell {spend some time} Nothing {
-  (random pause) match [$invalid {throw "There is no random time."}, $valid {wait _ milliseconds}]
+  (random pause) match [$failed {throw "There is no random time."}, $succeeded {wait _ milliseconds}]
 }.
 
 # The place of a fork on the table is a queue, which gives the fork to one philosopher at a time. The others wait
@@ -60,7 +58,7 @@ shell {
     $none {throw "The dinner ended."},
     $some {
       _ → fork.
-      try {work of (nothing)} finally {put fork in place}
+      try {work of nothing} finally {put fork in place}
     }
   ]
 }.
@@ -90,7 +88,7 @@ shell {place with Fork $fork} (Queue of Fork) {
 }.
 
 core {
-  report on (List of Philosopher) $philosophers who (List of (Attempted of NaturalNumber)) $dinners leaving (List of Fork?) $forks
+  report on (List of Philosopher) $philosophers who (List of (Result of NaturalNumber or Exception)) $dinners leaving (List of Fork?) $forks
 } TerminalText {
   (philosophers paired with dinners) map {
     _ → pair.

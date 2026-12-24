@@ -15,9 +15,9 @@ Struct [
 
 # The sequences are at the positions of their codes.
 Struct [
-  $bytes (List of (byte)),
-  $previous (List of (byte)),
-  $sequences (List of (List of (byte)))
+  $bytes (List of byte),
+  $previous (List of byte),
+  $sequences (List of (List of byte))
 ] → Decompression.
 
 core {Compression $compression after (byte) $next} Compression {
@@ -48,7 +48,7 @@ core {compressed (List of (byte)) $bytes} (List of NaturalNumber) {
 
 # The compressor can use the sequence that it just added, which the decompressor does not have yet: it is the previous
 # sequence and its own first byte.
-core {bytes of NaturalNumber $code in Decompression $decompression} (List of (byte)) {
+core {bytes of NaturalNumber $code in Decompression $decompression} (List of byte) {
   decompression $previous → previous.
   (code less than (length of (decompression $sequences))) match [
     $true {(decompression $sequences) at code},
@@ -60,18 +60,18 @@ core {Decompression $decompression after code NaturalNumber $code} Decompression
   bytes of code in decompression → sequence.
   decompression $previous → previous.
   # The first code adds no sequence, since no code comes before it.
-  ((length of previous) equals 0) match [$true {[]}, $false {[previous followed by (first 1 of sequence)]}] → (List of (List of (byte))) added.
+  ((length of previous) equals 0) match [$true {[]}, $false {[previous followed by (first 1 of sequence)]}] → (List of (List of byte)) added.
   # One field at a time: with all of them in one `with`, a megabyte took about five times as long.
   decompression with [$bytes ((decompression $bytes) followed by sequence)]; _ with [$sequences ((_ $sequences) followed by added)]; _ with [$previous sequence]
 }.
 
 # The bytes of some codes, or nothing when the compressor cannot write them: the first code is a byte, and each code
 # after it can use one more sequence.
-core {decompressed (List of NaturalNumber) $codes} (List of (byte))? {
+core {decompressed (List of NaturalNumber) $codes} (List of byte)? {
   ((codes numbered) all {(_ $item) at most (255 plus (_ $index))!}) match [
     $false {nothing},
     $true {
-      Decompression [$bytes [], $previous [], $sequences ((0 through 255) map {[((byte) of _)!]})] → start.
+      Decompression [$bytes [], $previous [], $sequences ((0 through 255) map {[(byte of _)!]})] → start.
       codes fold from start {(_ $accumulated) after code (_ $item)}; _ $bytes
     }
   ]
@@ -91,4 +91,4 @@ core {report} TerminalText {
   [lines for "TOBEORNOTTOBEORTOBEORNOT", lines for "ABABABA", text of [65, 300]] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

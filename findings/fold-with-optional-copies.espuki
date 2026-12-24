@@ -12,7 +12,7 @@ core {grown to NaturalNumber $count} (List of NaturalNumber)? {
     (step $accumulated) match [$none {nothing}, $some {_ and (step $item)}]
   }; match [$none {nothing}, $some {_ $items}]
 }.
-core {accepted (List of U8String) $a} (Validated of NaturalNumber) {(Validated of NaturalNumber) [$valid (NaturalNumber from (a at 0))!]}.
-input {size} (Validated of NaturalNumber) {program arguments; accepted _}.
+core {accepted (List of U8String) $a} (Result of NaturalNumber) {(Result of NaturalNumber) [$succeeded (NaturalNumber from (a at 0))!]}.
+input {size} (Result of NaturalNumber) {program arguments; accepted _}.
 core {shown NaturalNumber $n} TerminalText {TerminalText of (U8String of (length of (grown to n)!))}.
-shell {main} Nothing {size; match [$valid {print (shown _)}, $invalid {nothing}]}.
+shell {main} Nothing {size; match [$succeeded {print (shown _)}, $failed {nothing}]}.

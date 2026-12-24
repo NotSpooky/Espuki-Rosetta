@@ -58,7 +58,7 @@ core {
 
 core {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
   exits in edges → exits.
-  shortest paths from start by exits with ((Frontier [$empty (nothing)]) through (exits of start) after 0) after (LastEdges of [])
+  shortest paths from start by exits with ((Frontier [$empty nothing]) through (exits of start) after 0) after (LastEdges of [])
 }.
 
 # The nodes from the start to a node, which the last edges give from the end, or nothing for a node without a path.
@@ -104,4 +104,4 @@ core {report} TerminalText {
   TerminalText of ((edgeLines followed by pathLines) separated by "\n")
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

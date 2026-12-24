@@ -8,10 +8,10 @@ core {LargeInteger $base to the power NaturalNumber $exponent} LargeInteger {
     }
   ]
 }.
-core {numbers in (List of U8String) $arguments} (Validated of (List of NaturalNumber)) {
-  (Validated of (List of NaturalNumber)) [$valid (arguments map {(NaturalNumber from _)!})]
+core {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
+  (Result of (List of NaturalNumber)) [$succeeded (arguments map {(NaturalNumber from _)!})]
 }.
-input {numbers} (Validated of (List of NaturalNumber)) {program arguments; numbers in _}.
+input {numbers} (Result of (List of NaturalNumber)) {program arguments; numbers in _}.
 core {report (List of NaturalNumber) $numbers} TerminalText {
   (LargeInteger of 5) to the power (numbers at 1) → large.
   [
@@ -22,4 +22,4 @@ core {report (List of NaturalNumber) $numbers} TerminalText {
   ] → (List of (Block [$input Nothing, $result U8String])) operations.
   TerminalText of ((operations at (numbers at 0)) of (nothing))
 }.
-shell {main} Nothing {numbers; match [$valid {print (report _)}, $invalid {nothing}]}.
+shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {nothing}]}.

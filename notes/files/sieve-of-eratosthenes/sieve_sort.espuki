@@ -11,9 +11,9 @@ core {primes up to NaturalNumber $limit} (List of NaturalNumber) {
     }
   ]
 }.
-core {size from (List of U8String) $arguments} (Validated of NaturalNumber) {
-  (Validated of NaturalNumber) [$valid ((NaturalNumber from (arguments at 0))!)]
+core {size from (List of U8String) $arguments} (Result of NaturalNumber) {
+  (Result of NaturalNumber) [$succeeded ((NaturalNumber from (arguments at 0))!)]
 }.
-input {size} (Validated of NaturalNumber) {program arguments; size from _}.
+input {size} (Result of NaturalNumber) {program arguments; size from _}.
 core {report NaturalNumber $limit} TerminalText {TerminalText of (U8String of (length of (primes up to limit)))}.
-shell {main} Nothing {size; match [$valid {print (report _)}, $invalid {nothing}]}.
+shell {main} Nothing {size; match [$succeeded {print (report _)}, $failed {nothing}]}.

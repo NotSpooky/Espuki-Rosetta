@@ -10,6 +10,8 @@ well-known problems, and they test its compiler with programs of many kinds.
 
 ## Checking the solutions
 
+The solutions need the `espuki` compiler of the commit a3467a0 or a newer one.
+
 ```sh
 ./check.sh <path of espuki>             # every task
 ./check.sh <path of espuki> 100-doors   # only the named ones

@@ -41,4 +41,4 @@ core {drawing} TerminalText {
   }; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (drawing)}.
+shell {main} Nothing {print drawing}.

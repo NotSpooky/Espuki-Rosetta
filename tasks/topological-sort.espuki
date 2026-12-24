@@ -75,7 +75,7 @@ core {
 # A cycle among the libraries without a place. Each of them depends on another one of them, so a walk with as many
 # steps as libraries has to end inside a cycle.
 core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of U8String) {
-  unplaced fold from ((Map [$key U8String, $value Nothing]) of []) {(_ $accumulated) with (_ $item) as (nothing)} → members.
+  unplaced fold from ((Map [$key U8String, $value Nothing]) of []) {(_ $accumulated) with (_ $item) as nothing} → members.
   unplaced fold from ((Map [$key U8String, $value U8String]) of []) {
     _ → step.
     first of (dependencies of (step $item)) where {members at _; match [$none {false}, $some {true}]} → blocker.

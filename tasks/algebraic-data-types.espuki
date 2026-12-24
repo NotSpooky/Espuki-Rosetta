@@ -12,11 +12,11 @@ Sum [$empty Nothing, $node Node] → Tree.
 
 Struct [$color Color, $left Tree, $number Integer, $right Tree] → Node.
 
-core {red} Color {Color [$red (nothing)]}.
+core {red} Color {Color [$red nothing]}.
 
-core {black} Color {Color [$black (nothing)]}.
+core {black} Color {Color [$black nothing]}.
 
-core {empty tree} Tree {Tree [$empty (nothing)]}.
+core {empty tree} Tree {Tree [$empty nothing]}.
 
 core {
   tree with Color $color and Tree $left before Integer $number before Tree $right
@@ -39,9 +39,9 @@ core {((Type $from)?) $matched then (Block [$input from, $result Tree?]) $rest} 
 core {
   Tree $first before Integer $low before Tree $second before Integer $middle before Tree $third before Integer $high before Tree $fourth
 } Tree? {
-  tree with (black) and first before low before second → left.
-  tree with (black) and third before high before fourth → right.
-  tree with (red) and left before middle before right
+  tree with black and first before low before second → left.
+  tree with black and third before high before fourth → right.
+  tree with red and left before middle before right
 }.
 
 # A tree with a black root. An insertion can leave a red child with a red child of its own below it, in four places.
@@ -76,7 +76,7 @@ core {balanced Tree $left before Integer $number before Tree $right} Tree {
         left before number before (child $left) before (child $number) before (grandchild $left) before (grandchild $number) before (grandchild $right)
       }
     }
-  ] fold from (tree with (black) and left before number before right) {
+  ] fold from (tree with black and left before number before right) {
     _ → step.
     (step $item) match [$none {step $accumulated}, $some {_}]
   }
@@ -84,7 +84,7 @@ core {balanced Tree $left before Integer $number before Tree $right} Tree {
 
 core {rebuilt Node $node with Tree $left and Tree $right} Tree {
   (node $color) match [
-    $red {tree with (red) and left before (node $number) before right},
+    $red {tree with red and left before (node $number) before right},
     $black {balanced left before (node $number) before right}
   ]
 }.
@@ -92,7 +92,7 @@ core {rebuilt Node $node with Tree $left and Tree $right} Tree {
 # The tree with a new red node for the number. Its root can be a red node with a red child.
 core {Integer $number below Tree $tree} Tree {
   tree match [
-    $empty {tree with (red) and tree before number before tree},
+    $empty {tree with red and tree before number before tree},
     $node {
       _ → node.
       (order of the item number and (node $number)) match [
@@ -106,7 +106,7 @@ core {Integer $number below Tree $tree} Tree {
 
 # A black root ends the insertion: it adds one black node to every way at once.
 core {insert Integer $number into Tree $tree} Tree {
-  (number below tree) match [$empty {empty tree}, $node {Tree [$node (_ with [$color (black)])]}]
+  (number below tree) match [$empty {empty tree}, $node {Tree [$node (_ with [$color black])]}]
 }.
 
 core {tree of (List of Integer) $numbers} Tree {
@@ -139,7 +139,7 @@ core {levels of Tree $tree} NaturalNumber {
 # How many black nodes each way down has, or nothing when the tree breaks a rule of the colors.
 core {black levels of Tree $tree} NaturalNumber? {
   tree match [
-    $empty {(NaturalNumber?) [$some 0]},
+    $empty {0},
     $node {
       _ → node.
       [node $left, node $right] → children.
@@ -208,4 +208,4 @@ core {report} TerminalText {
   ]; flattened _; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

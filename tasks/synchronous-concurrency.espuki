@@ -6,6 +6,10 @@
 # The units are async blocks. A queue takes the messages to the printing unit, and the request for the count has a
 # deferred value that brings the answer back. The program writes its own input file and deletes it at the end.
 
+import "files".
+
+import "results".
+
 import "streams".
 
 Sum [$line U8String, $countRequest (Deferred of NaturalNumber)] → Message.
@@ -25,12 +29,12 @@ core {sample text} U8String {
 }.
 
 # A line break ends each line, so the text after the last one is not a line when it is empty.
-core {lines of U8String $text} (Validated of (List of U8String)) {
+core {lines of U8String $text} (List of U8String) {
   text split by "\n" → parts.
-  ((last of parts) equals ((U8String?) [$some ""])) match [$true {parts without last 1}, $false {parts}]; (Validated of (List of U8String)) [$valid _]
+  ((last of parts) equals "") match [$true {parts without last 1}, $false {parts}]
 }.
 
-input {lines of the file FilePath $path} (Validated of (List of U8String)) {read file path; lines of _}.
+input {lines of the file FilePath $path} (Result of (List of U8String) or SystemError) {read file path; then {succeeded with (lines of _)}}.
 
 shell {send (List of U8String) $lines to (Queue of Message) $messages} Nothing {
   (first of lines) match [
@@ -47,7 +51,7 @@ core {rest of (List of U8String) $lines} (List of U8String) {lines without first
 # The reading unit. It closes the queue also when it fails, so the printing unit always ends.
 shell {read FilePath $path sending to (Queue of Message) $messages} Nothing {
   try {
-    (lines of the file path) match [$invalid {throw (_ $message)}, $valid {send _ to messages}].
+    (lines of the file path) match [$failed {throw (message of _)}, $succeeded {send _ to messages}].
     deferred NaturalNumber → answer.
     put (count request answered in answer) in messages.
     print (count report (await (promise of answer)))
@@ -73,18 +77,18 @@ shell {print the lines from (Queue of Message) $messages after NaturalNumber $co
   ]
 }.
 
-core {temporary path from Integer $time} (Validated of FilePath) {
-  (Validated of FilePath) [
-    $valid (FilePath of (["/tmp/synchronous-concurrency-", U8String of time, "-input.txt"] separated by ""))
+core {temporary path from Integer $time} (Result of FilePath) {
+  [
+    $succeeded (FilePath of (["/tmp/synchronous-concurrency-", U8String of time, "-input.txt"] separated by ""))
   ]
 }.
 
-input {temporary path} (Validated of FilePath) {temporary path from (current time in nanoseconds)}.
+input {temporary path} (Result of FilePath) {temporary path from (current time in nanoseconds)}.
 
 shell {main} Nothing {
-  (temporary path) match [$invalid {throw (_ $message)}, $valid {_}] → path.
+  (temporary path) match [$failed {throw (_ $message)}, $succeeded {_}] → path.
   try {
-    write (sample text) to file path.
+    write (sample text) to file path; match [$failed {throw (message of _)}, $succeeded {nothing}].
     queue Message → messages.
     async {read path sending to messages} → reading.
     async {print the lines from messages after 0} → printing.

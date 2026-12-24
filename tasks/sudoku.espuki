@@ -10,9 +10,9 @@ core {digit} Type {Bounded [$minimum 1, $maximum 9]}.
 
 core {place} Type {Bounded [$minimum 0, $maximum 80]}.
 
-core {options by place} Type {Map [$key (place), $value (List of (digit))]}.
+core {options by place} Type {Map [$key place, $value (List of digit)]}.
 
-core {every place} (List of (place)) {(0 through 80) map {((place) of _)!}}.
+core {every place} (List of place) {(0 through 80) map {(place of _)!}}.
 
 # Whether two cells are in the same row, column or box, so they cannot have the same digit.
 core {(place) $first and (place) $second share a unit} Boolean {
@@ -26,9 +26,9 @@ core {(place) $first and (place) $second share a unit} Boolean {
 
 # A grid that follows the rules, since these constructors are the only way to make one. It has its digits, and for each
 # empty cell the digits that its row, its column and its box do not have.
-Struct [$digits (Map [$key (place), $value (digit)]), $options (options by place)] made by [
+Struct [$digits (Map [$key place, $value digit]), $options (options by place)] made by [
   core {empty grid} Grid {
-    (1 through 9) map {((digit) of _)!} → everyDigit.
+    (1 through 9) map {(digit of _)!} → everyDigit.
     (every place) fold from ((options by place) of []) {(_ $accumulated) with (_ $item) as everyDigit} → options.
     Grid [$digits [], $options options]
   },
@@ -76,10 +76,7 @@ core {solution of Grid $grid} Grid? {
 
 # The digit that a character of a puzzle gives, or nothing for a period, which is an empty cell.
 core {digit in Char $character} (digit)? {
-  (character equals (Char of ".")) match [
-    $true {nothing},
-    $false {((digit) of (Integer from (U8String of character))!)!}
-  ]
+  (character equals (Char of ".")) match [$true {nothing}, $false {(digit of (Integer from (U8String of character))!)!}]
 }.
 
 # The grid with the digits of 9 rows, or nothing when they break the rules.
@@ -128,4 +125,4 @@ core {report on (List of U8String) $rows} TerminalText {
   ]
 }.
 
-shell {main} Nothing {print (report on (puzzle))}.
+shell {main} Nothing {print (report on puzzle)}.

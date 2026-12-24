@@ -5,11 +5,11 @@
 
 # Whether a door is open after the passes: each divisor of its number changes it once.
 core {door NaturalNumber $door is open after NaturalNumber $passes passes} Boolean {
-  count of ((NaturalNumber of 1) through passes) where {(remainder of door divided by _) equals 0} → changes.
+  count of (1 through passes) where {(remainder of door divided by _) equals 0} → changes.
   (remainder of changes divided by 2) equals 1
 }.
 
-core {open doors of NaturalNumber $doors} (List of NaturalNumber) {((NaturalNumber of 1) through doors) keep {door _ is open after doors passes}}.
+core {open doors of NaturalNumber $doors} (List of NaturalNumber) {(1 through doors) keep {door _ is open after doors passes}}.
 
 core {report on (List of NaturalNumber) $doors} TerminalText {
   TerminalText of (["Open doors:", doors map {U8String of _}; separated by " "] separated by " ")

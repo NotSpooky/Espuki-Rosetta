@@ -36,17 +36,17 @@ Struct [$tree Expression, $rest (List of Token)] → Parsed.
 
 # Goes on with a valid value, or keeps the problem.
 core {
-  (Validated of (Type $from) or Problem) $result then (Block [$input from, $result (Validated of (Type $to) or Problem)]) $next
-} (Validated of to or Problem) {
-  result match [$valid {next of _}, $invalid {(Validated of to or Problem) [$invalid _]}]
+  (Result of (Type $from) or Problem) $result then (Block [$input from, $result (Result of (Type $to) or Problem)]) $next
+} (Result of to or Problem) {
+  result match [$succeeded {next of _}, $failed {(Result of to or Problem) [$failed _]}]
 }.
 
 core {Char $character is in a number} Boolean {
   ((character at least "0") and (character at most "9")) or (character equals ".")
 }.
 
-core {no Type $wanted because Cause $cause at NaturalNumber $position} (Validated of wanted or Problem) {
-  (Validated of wanted or Problem) [$invalid (Problem [$cause cause, $position position])]
+core {no Type $wanted because Cause $cause at NaturalNumber $position} (Result of wanted or Problem) {
+  (Result of wanted or Problem) [$failed (Problem [$cause cause, $position position])]
 }.
 
 core {tokens of U8String $text} (List of Token) {
@@ -70,7 +70,7 @@ core {operator U8String $text} Operator? {
 core {precedence of Operator $operator} NaturalNumber {operator match [$add {1}, $subtract {1}, $multiply {2}, $divide {2}]}.
 
 # The number or the expression in parentheses that the tokens start with.
-core {operand in (List of Token) $tokens} (Validated of Parsed or Problem) {
+core {operand in (List of Token) $tokens} (Result of Parsed or Problem) {
   (first of tokens)! → token.
   tokens without first 1 → rest.
   ((token $text) equals "(") match [
@@ -80,7 +80,7 @@ core {operand in (List of Token) $tokens} (Validated of Parsed or Problem) {
         (first of (inner $rest))! → closing.
         ((closing $text) equals ")") match [
           $true {
-            (Validated of Parsed or Problem) [$valid (inner with [$rest ((inner $rest) without first 1)])]
+            (Result of Parsed or Problem) [$succeeded (inner with [$rest ((inner $rest) without first 1)])]
           },
           $false {
             no Parsed because (Cause [$parenthesisMissing (nothing)]) at (closing $position)
@@ -92,7 +92,7 @@ core {operand in (List of Token) $tokens} (Validated of Parsed or Problem) {
       Float64 from (token $text); match [
         $none {no Parsed because (Cause [$operandMissing (nothing)]) at (token $position)},
         $some {
-          (Validated of Parsed or Problem) [$valid (Parsed [$tree (Expression [$number _]), $rest rest])]
+          (Result of Parsed or Problem) [$succeeded (Parsed [$tree (Expression [$number _]), $rest rest])]
         }
       ]
     }
@@ -100,12 +100,12 @@ core {operand in (List of Token) $tokens} (Validated of Parsed or Problem) {
 }.
 
 # The longest expression that the tokens start with, whose operators outside parentheses have at least a precedence.
-core {expression in (List of Token) $tokens from precedence NaturalNumber $lowest} (Validated of Parsed or Problem) {operand in tokens; then {_ extended from precedence lowest}}.
+core {expression in (List of Token) $tokens from precedence NaturalNumber $lowest} (Result of Parsed or Problem) {operand in tokens; then {_ extended from precedence lowest}}.
 
 # An expression with the operators after it. Each one takes what is before it as its left side.
-core {Parsed $left extended from precedence NaturalNumber $lowest} (Validated of Parsed or Problem) {
+core {Parsed $left extended from precedence NaturalNumber $lowest} (Result of Parsed or Problem) {
   (first of (left $rest))! → token.
-  (Validated of Parsed or Problem) [$valid left] → complete.
+  (Result of Parsed or Problem) [$succeeded left] → complete.
   operator (token $text); match [
     $none {complete},
     $some {
@@ -131,12 +131,12 @@ core {Parsed $left extended from precedence NaturalNumber $lowest} (Validated of
   ]
 }.
 
-core {tree of U8String $text} (Validated of Expression or Problem) {
+core {tree of U8String $text} (Result of Expression or Problem) {
   expression in (tokens of text) from precedence 1; then {
     _ → parsed.
     (first of (parsed $rest))! → token.
     ((token $text) equals "") match [
-      $true {(Validated of Expression or Problem) [$valid (parsed $tree)]},
+      $true {(Result of Expression or Problem) [$succeeded (parsed $tree)]},
       $false {
         no Expression because (Cause [$operatorMissing (nothing)]) at (token $position)
       }
@@ -144,9 +144,9 @@ core {tree of U8String $text} (Validated of Expression or Problem) {
   }
 }.
 
-core {value of Expression $tree} (Validated of Float64 or Problem) {
+core {value of Expression $tree} (Result of Float64 or Problem) {
   tree match [
-    $number {(Validated of Float64 or Problem) [$valid _]},
+    $number {(Result of Float64 or Problem) [$succeeded _]},
     $operation {
       _ → operation.
       value of (operation $left); then {
@@ -157,7 +157,7 @@ core {value of Expression $tree} (Validated of Float64 or Problem) {
   ]
 }.
 
-core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position} (Validated of Float64 or Problem) {
+core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position} (Result of Float64 or Problem) {
   ((operator equals (Operator [$divide (nothing)])) and (right equals 0.0)) match [
     $true {no Float64 because (Cause [$divisionByZero (nothing)]) at position},
     $false {
@@ -167,7 +167,7 @@ core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position
         $multiply {left times right},
         $divide {left divided by right}
       ]; match [
-        $value {(Validated of Float64 or Problem) [$valid _]},
+        $value {(Result of Float64 or Problem) [$succeeded _]},
         $overflow {no Float64 because (Cause [$outOfRange (nothing)]) at position},
         $underflow {no Float64 because (Cause [$outOfRange (nothing)]) at position}
       ]
@@ -185,16 +185,16 @@ core {explanation of Cause $cause} U8String {
   ]
 }.
 
-core {given (List of U8String) $arguments} (Validated of Integer) {
+core {given (List of U8String) $arguments} (Result of Integer) {
   first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) limit.
-  (Validated of Integer) [$valid (limit match [$none {0}, $some {_}])]
+  (Result of Integer) [$succeeded (limit match [$none {0}, $some {_}])]
 }.
-input {limit} (Validated of Integer) {program arguments; given _}.
+input {limit} (Result of Integer) {program arguments; given _}.
 core {answer to U8String $text} U8String {
-  tree of text; then {value of _}; match [$valid {U8String of _}, $invalid {explanation of (_ $cause)}]
+  tree of text; then {value of _}; match [$succeeded {U8String of _}, $failed {explanation of (_ $cause)}]
 }.
 core {long Integer $limit} TerminalText {
   ((Integer of 0) until limit) map {(U8String of _) keeps "1+"}; separated by ""; joined with "1" → text. TerminalText of (answer to text)}.
-shell {main} Nothing {limit; match [$valid {_ → n. print (long n)}, $invalid {print (problem _)}]}.
+shell {main} Nothing {limit; match [$succeeded {_ → n. print (long n)}, $failed {print (problem _)}]}.
 core {U8String $ignored keeps U8String $text} U8String {(ignored equals "") match [$true {""}, $false {text}]}.
 core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.

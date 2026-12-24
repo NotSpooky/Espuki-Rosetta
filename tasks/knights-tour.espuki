@@ -6,10 +6,10 @@
 
 core {coordinate} Type {Bounded [$minimum 1, $maximum 8]}.
 
-Struct [$file (coordinate), $rank (coordinate)] → Square.
+Struct [$file coordinate, $rank coordinate] → Square.
 
 core {every square} (List of Square) {
-  (1 through 8) map {((coordinate) of _)!} → coordinates.
+  (1 through 8) map {(coordinate of _)!} → coordinates.
   coordinates map {
     _ → file.
     coordinates map {Square [$file file, $rank _]}
@@ -88,20 +88,20 @@ core {name of Square $square} U8String {
 }.
 
 # The square that the first argument of the program names, or d1 without arguments.
-core {start in (List of U8String) $arguments} (Validated of Square) {
+core {start in (List of U8String) $arguments} (Result of Square) {
   (first of arguments) match [$none {"d1"}, $some {_}] → name.
   (square named name) match [
     $none {
-      name joined with " is not a square of the board. Give one such as c3."; (Validated of Square) [$invalid (ValidationError [$message _])]
+      name joined with " is not a square of the board. Give one such as c3."; [$failed (ValidationError [$message _])]
     },
-    $some {(Validated of Square) [$valid _]}
+    $some {[$succeeded _]}
   ]
 }.
 
-input {given start} (Validated of Square) {program arguments; start in _}.
+input {given start} (Result of Square) {program arguments; start in _}.
 
 core {explanation of ValidationError $problem} TerminalText {TerminalText of (problem $message)}.
 
 shell {main} Nothing {
-  given start; match [$valid {print (report on _)}, $invalid {print (explanation of _)}]
+  given start; match [$succeeded {print (report on _)}, $failed {print (explanation of _)}]
 }.

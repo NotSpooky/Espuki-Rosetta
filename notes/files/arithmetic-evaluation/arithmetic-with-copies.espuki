@@ -35,20 +35,20 @@ Struct [$cause Cause, $position NaturalNumber] → Problem.
 Struct [$tree Expression, $rest (List of Token)] → Parsed.
 
 # The type of a value that a problem can take the place of.
-core {attempt of Type $valueType} Type {Validated of valueType or Problem}.
+core {attempt of Type $valueType} Type {Result of valueType or Problem}.
 
 # Goes on with a valid value, or keeps the problem.
 core {
-  (Validated of (Type $from) or Problem) $result then (Block [$input from, $result (Validated of (Type $to) or Problem)]) $next
-} (Validated of to or Problem) {
-  result match [$valid {next of _}, $invalid {(Validated of to or Problem) [$invalid _]}]
+  (Result of (Type $from) or Problem) $result then (Block [$input from, $result (Result of (Type $to) or Problem)]) $next
+} (Result of to or Problem) {
+  result match [$succeeded {next of _}, $failed {(Result of to or Problem) [$failed _]}]
 }.
 
 core {Char $character is in a number} Boolean {
   ((character at least "0") and (character at most "9")) or (character equals ".")
 }.
 
-core {no Type $wanted because Cause $cause at NaturalNumber $position} (attempt of wanted) {(attempt of wanted) [$invalid (Problem [$cause cause, $position position])]}.
+core {no Type $wanted because Cause $cause at NaturalNumber $position} (attempt of wanted) {(attempt of wanted) [$failed (Problem [$cause cause, $position position])]}.
 
 core {tokens of U8String $text} (List of Token) {
   ((List of Char) of text) numbered → characters.
@@ -81,7 +81,7 @@ core {operand in (List of Token) $tokens} (attempt of Parsed) {
         (first of (inner $rest))! → closing.
         ((closing $text) equals ")") match [
           $true {
-            (attempt of Parsed) [$valid (inner with [$rest ((inner $rest) without first 1)])]
+            (attempt of Parsed) [$succeeded (inner with [$rest ((inner $rest) without first 1)])]
           },
           $false {
             no Parsed because (Cause [$parenthesisMissing (nothing)]) at (closing $position)
@@ -93,7 +93,7 @@ core {operand in (List of Token) $tokens} (attempt of Parsed) {
       Float64 from (token $text); match [
         $none {no Parsed because (Cause [$operandMissing (nothing)]) at (token $position)},
         $some {
-          (attempt of Parsed) [$valid (Parsed [$tree (Expression [$number _]), $rest rest])]
+          (attempt of Parsed) [$succeeded (Parsed [$tree (Expression [$number _]), $rest rest])]
         }
       ]
     }
@@ -106,7 +106,7 @@ core {expression in (List of Token) $tokens from precedence NaturalNumber $lowes
 # An expression with the operators after it. Each one takes what is before it as its left side.
 core {Parsed $left extended from precedence NaturalNumber $lowest} (attempt of Parsed) {
   (first of (left $rest))! → token.
-  (attempt of Parsed) [$valid left] → complete.
+  (attempt of Parsed) [$succeeded left] → complete.
   operator (token $text); match [
     $none {complete},
     $some {
@@ -137,7 +137,7 @@ core {tree of U8String $text} (attempt of Expression) {
     _ → parsed.
     (first of (parsed $rest))! → token.
     ((token $text) equals "") match [
-      $true {(attempt of Expression) [$valid (parsed $tree)]},
+      $true {(attempt of Expression) [$succeeded (parsed $tree)]},
       $false {
         no Expression because (Cause [$operatorMissing (nothing)]) at (token $position)
       }
@@ -147,7 +147,7 @@ core {tree of U8String $text} (attempt of Expression) {
 
 core {value of Expression $tree} (attempt of Float64) {
   tree match [
-    $number {(attempt of Float64) [$valid _]},
+    $number {(attempt of Float64) [$succeeded _]},
     $operation {
       _ → operation.
       value of (operation $left); then {
@@ -168,7 +168,7 @@ core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position
         $multiply {left times right},
         $divide {left divided by right}
       ]; match [
-        $value {(attempt of Float64) [$valid _]},
+        $value {(attempt of Float64) [$succeeded _]},
         $overflow {no Float64 because (Cause [$outOfRange (nothing)]) at position},
         $underflow {no Float64 because (Cause [$outOfRange (nothing)]) at position}
       ]
@@ -203,11 +203,11 @@ core {report on U8String $text} U8String {
   tree of text; then {
     _ → tree.
     value of tree; then {
-      (attempt of U8String) [$valid (["= ", shown tree, "\n= ", U8String of _] separated by "")]
+      (attempt of U8String) [$succeeded (["= ", shown tree, "\n= ", U8String of _] separated by "")]
     }
   }; match [
-    $valid {_},
-    $invalid {
+    $succeeded {_},
+    $failed {
       _ → problem.
       ((NaturalNumber of 0) until (problem $position)) map {" "}; followed by ["^ ", explanation of (problem $cause)]; separated by ""
     }

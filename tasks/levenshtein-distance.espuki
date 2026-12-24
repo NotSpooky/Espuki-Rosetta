@@ -56,4 +56,4 @@ core {report} TerminalText {
   ] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report)}.
+shell {main} Nothing {print report}.

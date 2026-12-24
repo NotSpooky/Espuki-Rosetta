@@ -1,1 +1,0 @@
-core {has (NaturalNumber?) $found} Boolean {found equals (nothing)}.
