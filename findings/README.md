@@ -9,7 +9,7 @@ from the notes of a task and was not repeated afterwards.
 
 | Problem | Example | Measured |
 |---|---|---|
-| Text and division of very large integers grow with the square of the digits. | `large-integer-text` | Notes: 2.8 million digits to text in 5.4 s |
+| Text of very large integers grows almost with the square of the digits. | `large-integer-text` | With commit `60fcf05`: 1 million digits in 0.5 s, and 2.8 million in 2.9 s. Python needs 0.35 s and 1.0 s. |
 
 ## Missing
 

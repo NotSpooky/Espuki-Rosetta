@@ -20,9 +20,9 @@ column. Python's times are from the same computer, which also ran other work, so
 | 2,795,881 | 0.6 s | 5.4 s | 6.8 s | 11 s | 1.6 s, 1.3 s, 1.2 s |
 
 - The power is faster than Python's. 5^14306770, with ten million digits, took 4.3 s and 14 MB.
-- Text and division grow with about the square of the digits: 2.8 times the digits take 6 and 7 times as long. The text and
-  the division of the number with ten million digits did not end in 12 s. PROJECT_STRUCTURE.md says this for division. For
-  text it only gives "a million digits take about a second", which is right.
+- Text and division grew with about the square of the digits: 2.8 times the digits took 6 and 7 times as long.
+- Since the commit 60fcf05, the division of the number with 2.8 million digits takes 0.9 s, close to Python. Its text takes 2.9 s,
+  and still grows almost with the square.
 - The time for "Divided by 3^n" includes computing 3^n.
 - I found no wrong result: the text of each number, read again, gave the same number.
 
