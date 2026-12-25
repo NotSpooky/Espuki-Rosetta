@@ -4,7 +4,7 @@
 # direction and a cost that is not negative. First, give the set of edges that these paths use, for the graph below from
 # the node "a". Then use only that set to write the paths from "a" to "e" and to "f".
 
-import "priority-queue.espuki" only [{QueueOf _ with parts _}, {_ with _ at priority _}, {_ without its top}].
+import "priority-queue.espuki" only [{QueueOf _}, {empty queue of _}, {_ with _ at priority _}, {_ without its top}].
 
 import "maps" only [{_ grouped by _}].
 
@@ -12,17 +12,17 @@ import "optionals" only [{_ has a value}, {_ or _}].
 
 Struct [$from U8String, $to U8String, $cost NaturalNumber] → Edge.
 
-# The edges that could be the last one of a path, first the one whose path has the lowest cost.
-QueueOf Edge with parts Frontier → Frontier.
-
 # The last edge of the best path to each node that has one. Its cost is the one of the whole path.
 Map [$key U8String, $value Edge] → LastEdges.
 
 core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; or []}.
 
-# The frontier with the edges that leave a node whose best path has this cost. The queue gives the largest priority
+# The frontier has the edges that could be the last one of a path, first the one whose path has the lowest cost. This adds
+# the edges that leave a node whose best path has this cost. The queue gives the largest priority
 # first, so the priority is the cost below 0.
-core {Frontier $frontier through (List of Edge) $leaving after NaturalNumber $cost} Frontier {
+core {
+  (QueueOf Edge) $frontier through (List of Edge) $leaving after NaturalNumber $cost
+} (QueueOf Edge) {
   leaving fold from frontier {
     _ → step.
     ((step $item) $cost) plus cost; _! → total.
@@ -33,7 +33,7 @@ core {Frontier $frontier through (List of Edge) $leaving after NaturalNumber $co
 # Takes the cheapest path of the frontier in each turn. No later path can be cheaper, because the costs are not
 # negative, so the first path that reaches a node is its best one.
 core {
-  shortest paths from U8String $start by (Map [$key U8String, $value (List of Edge)]) $exits with Frontier $frontier after LastEdges $found
+  shortest paths from U8String $start by (Map [$key U8String, $value (List of Edge)]) $exits with (QueueOf Edge) $frontier after LastEdges $found
 } LastEdges {
   frontier match [
     $empty {found},
@@ -53,7 +53,7 @@ core {
 
 core {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
   edges grouped by {_ $from} → exits.
-  shortest paths from start by exits with ((Frontier [$empty nothing]) through (exits of start) after 0) after (LastEdges of [])
+  shortest paths from start by exits with ((empty queue of Edge) through (exits of start) after 0) after (LastEdges of [])
 }.
 
 # The nodes from the start to a node, which the last edges give from the end, or nothing for a node without a path.

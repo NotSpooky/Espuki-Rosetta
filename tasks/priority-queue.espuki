@@ -8,30 +8,25 @@
 import "algorithms" only [{_ values from _ by _}].
 
 # The queue is a leftist heap: no item has a higher priority than the one above it, and the left side of a node always
-# has at least the rank of the right side, so the path along the right sides is short. A parametrized type cannot hold
-# itself, so each queue type gives its own name as $queueType, as `TaskQueue` does below.
-core {QueueOf Type $itemType with parts Type $queueType} Type {
+# has at least the rank of the right side, so the path along the right sides is short.
+core {QueueOf Type $itemType} Type {
   Sum [
     $empty Nothing,
     $node (Struct [
       $priority Integer,
       $item itemType,
       $rank NaturalNumber,
-      $left queueType,
-      $right queueType
+      $left (QueueOf itemType),
+      $right (QueueOf itemType)
     ])
   ]
 }.
 
-QueueOf U8String with parts TaskQueue → TaskQueue.
-
-QueueOf NaturalNumber with parts NumberQueue → NumberQueue.
-
 # The length of the path along the right sides.
-core {rank of (Type $queueType) $queue} NaturalNumber {queue match [$empty {0}, $node {_ $rank}]}.
+core {rank of (QueueOf (Type $itemType)) $queue} NaturalNumber {queue match [$empty {0}, $node {_ $rank}]}.
 
 # All the items of two queues. It only follows the right sides, so it takes logarithmic time.
-core {merge (Type $queueType) $first with (queueType) $second} queueType {
+core {merge (QueueOf (Type $itemType)) $first with (QueueOf itemType) $second} (QueueOf itemType) {
   first match [
     $empty {second},
     $node {
@@ -56,35 +51,37 @@ core {merge (Type $queueType) $first with (queueType) $second} queueType {
 
 # A queue with the item of a node at the top and two queues below it, the one with the higher rank on the left.
 core {
-  node (Type $nodeType) $top over (Type $queueType) $first and (queueType) $second
-} queueType {
+  node (Type $nodeType) $top over (QueueOf (Type $itemType)) $first and (QueueOf itemType) $second
+} (QueueOf itemType) {
   ((rank of first) at least (rank of second)) match [
     $true {
-      queueType [
+      (QueueOf itemType) [
         $node (top with [$rank ((rank of second) plus 1)!, $left first, $right second])
       ]
     },
     $false {
-      queueType [$node (top with [$rank ((rank of first) plus 1)!, $left second, $right first])]
+      (QueueOf itemType) [$node (top with [$rank ((rank of first) plus 1)!, $left second, $right first])]
     }
   ]
 }.
 
+core {empty queue of Type $itemType} (QueueOf itemType) {(QueueOf itemType) [$empty nothing]}.
+
 core {
-  (Type $queueType) $queue with (Type $itemType) $item at priority Integer $priority
-} queueType {
-  queueType [$empty (nothing)] → nobody.
-  merge queue with (queueType [$node [$priority priority, $item item, $rank 1, $left nobody, $right nobody]])
+  (QueueOf (Type $itemType)) $queue with (itemType) $item at priority Integer $priority
+} (QueueOf itemType) {
+  empty queue of itemType → nobody.
+  merge queue with ((QueueOf itemType) [$node [$priority priority, $item item, $rank 1, $left nobody, $right nobody]])
 }.
 
 # The queue after taking the item with the highest priority, which a `match` on the queue reads.
-core {(Type $queueType) $queue without its top} queueType {queue match [$empty {queue}, $node {merge (_ $left) with (_ $right)}]}.
+core {(QueueOf (Type $itemType)) $queue without its top} (QueueOf itemType) {queue match [$empty {queue}, $node {merge (_ $left) with (_ $right)}]}.
 
 core {Prioritized Type $itemType} Type {Struct [$priority Integer, $item itemType]}.
 
 # The items that leave the queue, one by one, after the ones taken before.
 core {
-  (List of (Prioritized (Type $itemType))) $taken followed by all of (Type $queueType) $queue
+  (List of (Prioritized (Type $itemType))) $taken followed by all of (QueueOf itemType) $queue
 } (List of (Prioritized itemType)) {
   queue match [
     $empty {taken},
@@ -95,15 +92,15 @@ core {
   ]
 }.
 
-core {chores} TaskQueue {
-  (TaskQueue [$empty nothing]) with "Clear drains" at priority 3; with "Feed cat" at priority 4; with "Make tea" at priority 5
+core {chores} (QueueOf U8String) {
+  (empty queue of U8String) with "Clear drains" at priority 3; with "Feed cat" at priority 4; with "Make tea" at priority 5
 }.
 
-core {paperwork} TaskQueue {
-  (TaskQueue [$empty nothing]) with "Solve RC tasks" at priority 1; with "Tax return" at priority 2
+core {paperwork} (QueueOf U8String) {
+  (empty queue of U8String) with "Solve RC tasks" at priority 1; with "Tax return" at priority 2
 }.
 
-core {top line for TaskQueue $queue} U8String {
+core {top line for (QueueOf U8String) $queue} U8String {
   queue match [$empty {"The queue is empty."}, $node {"On top: " joined with (_ $item)}]
 }.
 
@@ -121,7 +118,7 @@ core {NaturalNumber $count random numbers from Integer $seed} (List of Integer) 
 # Many random priorities: the item of each one is its position.
 core {random report for NaturalNumber $count} TerminalText {
   count random numbers from 1; map {remainder of _ divided by 1000000} → priorities.
-  priorities numbered; fold from (NumberQueue [$empty nothing]) {(_ $accumulated) with ((_ $item) $index) at priority ((_ $item) $item)} → everything.
+  priorities numbered; fold from (empty queue of NaturalNumber) {(_ $accumulated) with ((_ $item) $index) at priority ((_ $item) $item)} → everything.
   ((List of (Prioritized NaturalNumber)) of []) followed by all of everything → taken.
   ((taken map {_ $priority}) equals (reversed (sorted priorities))) match [$true {"in order"}, $false {"NOT in order"}] → result.
   first 5 of taken; map {U8String of (_ $priority)}; separated by " " → highest.

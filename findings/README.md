@@ -15,13 +15,12 @@ from the notes of a task and was not repeated afterwards.
 
 | Need | Example |
 |---|---|
-| Generic types that contain themselves, such as a tree of any type | `recursive-parametrized-type` |
 | Nested patterns, and an arm for all other cases in `match` | `nested-pattern` |
 | A list of struct literals as a list of a struct type with a name | `pairs-as-structs` |
 | A list literal as a value of a list type with a name, in `followed by` | `named-list` |
 | A bounded integer as a position in `at`, when its range fits | `bounded-index` |
 | `map` with a block over constants in shell code | `shell-map-of-constants` |
-| Proofs that see that a rising position ends a recursion, and proofs that a sort gives an ordered list | `prove-rising-position` |
+| Proofs of a sort: that a position ends when it doubles, and that the list is in order | `../notes/files/heapsort/prove-heap` |
 
 The library also has no first entry of a map and no priority queue, which the solutions of the priority queue and of Huffman
 coding had to write.

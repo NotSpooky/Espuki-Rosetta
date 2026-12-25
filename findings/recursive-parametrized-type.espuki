@@ -1,2 +1,0 @@
-core {Tree of Type $itemType} Type {Sum [$empty Nothing, $node (Struct [$item itemType, $left (Tree of itemType), $right (Tree of itemType)])]}.
-core {start} (Tree of Integer) {(Tree of Integer) [$empty (nothing)]}.
