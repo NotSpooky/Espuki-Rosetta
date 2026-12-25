@@ -9,7 +9,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Problem | Example | Measured |
 |---|---|---|
-| A struct of two numbers in a tail call is slower than the two numbers apart. | `loop-with-struct`, `loop-with-numbers` | 1.48 s and 0.70 s |
 | Text and division of very large integers grow with the square of the digits. | `large-integer-text` | Notes: 2.8 million digits to text in 5.4 s |
 
 ## Missing
