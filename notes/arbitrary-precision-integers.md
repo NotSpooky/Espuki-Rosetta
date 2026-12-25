@@ -5,10 +5,6 @@ twenty digits that the task gives. The number has 183,231 digits.
 
 The task itself was easy: `LargeInteger` needs no configuration, and the native program takes about 0.1 s.
 
-## Missing: a power of integers
-There is no `_ to the power _` for `LargeInteger`, `Integer` or `NaturalNumber`. The module "math" has it for `Float64` only.
-The solution defines it by repeated squaring, in ten lines.
-
 ## Speed of very large integers
 `../findings/large-integer-text.espuki` computes 5^n and does one more operation. The times leave out the power, except in its own
 column. Python's times are from the same computer, which also ran other work, so all of them are approximate.

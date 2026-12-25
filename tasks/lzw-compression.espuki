@@ -8,11 +8,13 @@ import "streams" only [{text from _}, {utf8 bytes of _}].
 
 core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
 
-# The keys of the dictionary join the code of a sequence and the byte after it in one number.
+# A sequence of the dictionary: the code of the one without its last byte, and that byte.
+Struct [$prefix NaturalNumber, $last byte] → Sequence.
+
 Struct [
   $codes (List of NaturalNumber),
   $prefix NaturalNumber,
-  $dictionary (Map [$key NaturalNumber, $value NaturalNumber])
+  $dictionary (Map [$key Sequence, $value NaturalNumber])
 ] → Compression.
 
 # The sequences are at the positions of their codes.
@@ -23,16 +25,15 @@ Struct [
 ] → Decompression.
 
 core {Compression $compression after (byte) $next} Compression {
-  compression $prefix → prefix.
-  ((prefix times 256) plus (NaturalNumber of next))! → key.
-  ((compression $dictionary) at key) match [
+  Sequence [$prefix (compression $prefix), $last next] → sequence.
+  ((compression $dictionary) at sequence) match [
     $some {compression with [$prefix _]},
     $none {
       (256 plus (length of (compression $dictionary)))! → newCode.
       compression with [
-        $codes ((compression $codes) followed by [prefix]),
+        $codes ((compression $codes) followed by [compression $prefix]),
         $prefix (NaturalNumber of next),
-        $dictionary ((compression $dictionary) with key as newCode)
+        $dictionary ((compression $dictionary) with sequence as newCode)
       ]
     }
   ]

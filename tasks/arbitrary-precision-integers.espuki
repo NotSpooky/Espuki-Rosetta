@@ -2,21 +2,11 @@
 #
 # Compute 5^(4^(3^2)) with the integers of the language, show its first and last twenty digits, and count its digits.
 
-# The square of the power with half of the exponent, times the base once more when the exponent is odd.
-core {LargeInteger $base to the power NaturalNumber $exponent} LargeInteger {
-  (exponent equals 0) match [
-    $true {1},
-    $false {
-      base to the power (exponent divided by 2) → half.
-      half times half → square.
-      ((remainder of exponent divided by 2) equals 0) match [$true {square}, $false {square times base}]
-    }
-  ]
-}.
+import "numbers" only [{_ to the power _}].
 
 core {five to the four to the three squared} LargeInteger {
-  (NaturalNumber of ((LargeInteger of 3) to the power 2))! → middle.
-  (NaturalNumber of ((LargeInteger of 4) to the power middle))! → top.
+  ((NaturalNumber of 3) to the power 2)! → middle.
+  ((NaturalNumber of 4) to the power middle)! → top.
   (LargeInteger of 5) to the power top
 }.
 

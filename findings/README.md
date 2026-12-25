@@ -23,9 +23,5 @@ from the notes of a task and was not repeated afterwards.
 | `map` with a block over constants in shell code | `shell-map-of-constants` |
 | Proofs that see that a rising position ends a recursion, and proofs that a sort gives an ordered list | `prove-rising-position` |
 
-These functions are also missing, and several solutions had to write them:
-
-- the first entry of a map, and a priority queue (priority queue, Huffman coding)
-- powers of integers (arbitrary-precision integers)
-- finding and replacing a text inside another one (Markov algorithm)
-- a fold that can stop early (LZW)
+The library also has no first entry of a map and no priority queue, which the solutions of the priority queue and of Huffman
+coding had to write.

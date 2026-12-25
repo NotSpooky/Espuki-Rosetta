@@ -31,8 +31,3 @@ codes first instead: code number i can be at most 255 + i.
 
 ## Slow in the interpreter
 100,000 bytes there and back take 6 s, and 0.4 s only to compress. 1 million did not end in two minutes.
-
-## Missing
-- `The keys of a map must be numbers, characters or U8String texts`: a pair of a code and a byte cannot be a key, so the
-  solution joins them in one number.
-- A fold cannot stop early.

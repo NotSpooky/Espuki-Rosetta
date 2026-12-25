@@ -15,8 +15,7 @@ mine, and I wrote its result by hand. The other programs are in `files/execute-a
 
 ## What is missing
 
-- No function replaces the first occurrence of a text in another one, or tells whether a text contains another one. The
-  module `algorithms` does it for lists, so the program works on `List of Char` with `position of _ in _` and
+- No function replaces only the first occurrence of a text in another one. The module `algorithms` does it for lists, so the program works on `List of Char` with `position of _ in _` and
   `_ split around _`. `split by` finds texts, but an empty pattern fails its assertion, and Markov rules can have one.
 
 ## Speed
