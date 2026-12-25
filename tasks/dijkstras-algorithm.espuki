@@ -6,6 +6,8 @@
 
 import "priority-queue.espuki" only [{QueueOf _ with parts _}, {_ with _ at priority _}, {_ without its top}].
 
+import "maps" only [{_ grouped by _}].
+
 import "optionals" only [{_ has a value}, {_ or _}].
 
 Struct [$from U8String, $to U8String, $cost NaturalNumber] → Edge.
@@ -17,15 +19,6 @@ QueueOf Edge with parts Frontier → Frontier.
 Map [$key U8String, $value Edge] → LastEdges.
 
 core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; or []}.
-
-core {exits in (List of Edge) $edges} (Map [$key U8String, $value (List of Edge)]) {
-  edges fold from ((Map [$key U8String, $value (List of Edge)]) of []) {
-    _ → step.
-    (step $item) $from → node.
-    (step $accumulated) at node; match [$none {(List of Edge) of []}, $some {_}] → known.
-    (step $accumulated) with node as (known followed by [step $item])
-  }
-}.
 
 # The frontier with the edges that leave a node whose best path has this cost. The queue gives the largest priority
 # first, so the priority is the cost below 0.
@@ -59,7 +52,7 @@ core {
 }.
 
 core {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
-  exits in edges → exits.
+  edges grouped by {_ $from} → exits.
   shortest paths from start by exits with ((Frontier [$empty nothing]) through (exits of start) after 0) after (LastEdges of [])
 }.
 

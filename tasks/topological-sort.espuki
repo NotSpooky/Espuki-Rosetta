@@ -7,7 +7,9 @@
 
 import "algorithms" only [{_ without repeats}, {difference of _ and _}].
 
-import "optionals" only [{_ has a value}, {_ or _}].
+import "optionals" only [{_ or _}].
+
+import "sets" only [{set of _}, {_ has _}].
 
 # The libraries on the other side of each dependency, by library. A library without any can be missing.
 Map [$key U8String, $value (List of U8String)] → Links.
@@ -77,12 +79,8 @@ core {
 # A cycle among the libraries without a place. Each of them depends on another one of them, so a walk with as many
 # steps as libraries has to end inside a cycle.
 core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of U8String) {
-  unplaced fold from ((Map [$key U8String, $value Nothing]) of []) {(_ $accumulated) with (_ $item) as nothing} → members.
-  unplaced fold from ((Map [$key U8String, $value U8String]) of []) {
-    _ → step.
-    first of (dependencies of (step $item)) where {members at _; has a value} → blocker.
-    (step $accumulated) with (step $item) as blocker!
-  } → blockers.
+  set of unplaced → members.
+  (Map [$key U8String, $value U8String]) of (unplaced map {[$key _, $value (first of (dependencies of _) where {members has _})!]}) → blockers.
   unplaced fold from (first of unplaced)! {(blockers at (_ $accumulated))!} → start.
   cycle to start by blockers after [start]
 }.
@@ -91,7 +89,7 @@ core {sorting of U8String $table} Sorting {
   rows of table → rows.
   dependencies in rows → dependencies.
   (sorted (flattened rows)) without repeats → libraries.
-  libraries fold from ((Map [$key U8String, $value NaturalNumber]) of []) {(_ $accumulated) with (_ $item) as (length of (dependencies of (_ $item)))} → waiting.
+  (Map [$key U8String, $value NaturalNumber]) of (libraries map {[$key _, $value (length of (dependencies of _))]}) → waiting.
   libraries keep {(waiting at _)! equals 0} → ready.
   [] then ready as waiting allows by (dependents by dependencies) → placed.
   difference of libraries and (sorted placed) → unplaced.
