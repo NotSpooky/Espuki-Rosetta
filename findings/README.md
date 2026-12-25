@@ -20,7 +20,7 @@ from the notes of a task and was not repeated afterwards.
 | A list literal as a value of a list type with a name, in `followed by` | `named-list` |
 | A bounded integer as a position in `at`, when its range fits | `bounded-index` |
 | `map` with a block over constants in shell code | `shell-map-of-constants` |
-| Proofs of a sort: that a position ends when it doubles, and that the list is in order | `../notes/files/heapsort/prove-heap` |
+| Proofs about what a fold keeps true at each step, such as the length of a list that a sort changes | `../notes/files/heapsort/prove-heap` |
 
 The library also has no first entry of a map and no priority queue, which the solutions of the priority queue and of Huffman
 coding had to write.

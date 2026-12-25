@@ -9,24 +9,31 @@ core {
   (heap with first as secondItem) with second as firstItem
 }.
 
-# The heap of the first `size` positions after the item at `root` goes down to its place. Below the root it is a heap.
+# The heap of the first `size` positions after the item at `root` goes down to its place. Below the root it is a heap. The
+# first test is for the proof, which only knows that a function ends when it ends for every argument: with a size above the
+# length, the function would read outside of the list.
 core {
   sift down NaturalNumber $root in (List of Integer) $heap of size NaturalNumber $size
 } (List of Integer) {
-  ((root times 2)! plus 1)! → left.
-  (left plus 1)! → right.
-  (left less than size) match [
+  ((root less than size) and (size at most (length of heap))) match [
     $false {heap},
     $true {
-      (right less than size) match [
+      ((root times 2)! plus 1)! → left.
+      (left plus 1)! → right.
+      (left less than size) match [
+        $false {heap},
         $true {
-          ((heap at left) less than (heap at right)) match [$true {right}, $false {left}]
-        },
-        $false {left}
-      ] → child.
-      ((heap at root) less than (heap at child)) match [
-        $true {sift down child in (swap root and child in heap) of size size},
-        $false {heap}
+          (right less than size) match [
+            $true {
+              ((heap at left) less than (heap at right)) match [$true {right}, $false {left}]
+            },
+            $false {left}
+          ] → child.
+          ((heap at root) less than (heap at child)) match [
+            $true {sift down child in (swap root and child in heap) of size size},
+            $false {heap}
+          ]
+        }
       ]
     }
   ]
@@ -47,6 +54,10 @@ core {swap keeps the length (List of Integer) $heap NaturalNumber $first Natural
     $false {always true},
     $true {always ((length of (swap first and second in heap)) equals (length of heap))}
   ]
+}.
+
+core {sifting keeps the length NaturalNumber $root and (List of Integer) $heap and NaturalNumber $size} Property {
+  always ((length of (sift down root in heap of size size)) equals (length of heap))
 }.
 
 core {length kept (List of Integer) $items} Property {

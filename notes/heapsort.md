@@ -14,5 +14,8 @@ was a map from each position to its item, and 400,000 took 5.2 s.
 ## Missing: a proof of the whole sort
 
 `files/heapsort/prove-heap.espuki` has the same functions for integers. `espuki prove` proves that a swap keeps the length of
-the list. It does not prove that the whole sort does, because it does not see that `sift down` ends: the position goes
-from `i` to a child, `2 i + 1` or `2 i + 2`, until it passes the size. It does see it for a position that goes up by one.
+the list, and that `sift down` does too. For the second one, the function needs a test that the size is at most the length of
+the list: a proof only accepts that a function ends when it ends for every argument, also for ones that no call gives.
+
+It does not prove that the whole sort keeps the length. For that, it would need to know what the two folds keep true at each
+step, and the tool does not find that by itself.
