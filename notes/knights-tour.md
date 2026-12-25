@@ -17,12 +17,11 @@ Missing:
 - `list at index` does not take a bounded integer, although one from 0 up always fits in a NaturalNumber:
   `["a", "b"] at (place minus 1)`, where `place` is a `Bounded [$minimum 1, $maximum 2]`, needs
   `(NaturalNumber of (place minus 1))`. The error names that conversion, so it was quick to solve.
-- The first result of a block that gives an optional, and the values of a list of optionals (see the notes of n-queens).
 
 Defect or missing, hard to tell from the documents:
 
 - The numbers of a list literal do not become bounded inside a `map`: `[1, -2] map {Jump [$files _]}`, where `$files` is a
   `Bounded [$minimum -2, $maximum 2]`, says that `_` is an Integer. The solution compares distances and needs no jumps.
 
-What worked well: `Bounded` coordinates subtract and multiply without checks, the generic `first result for _ of _` found
-both of its types in a block that calls the function around it, and constructors make an illegal tour impossible.
+What worked well: `Bounded` coordinates subtract and multiply without checks, `first value for _ from _` found the type of
+a block that calls the function around it, and constructors make an illegal tour impossible.

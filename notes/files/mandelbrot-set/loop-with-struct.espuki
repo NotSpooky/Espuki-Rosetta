@@ -2,6 +2,7 @@
 #
 # Draws the Mandelbrot set with characters: the complex numbers c for which z = z² + c, from z = 0, always stays near 0. A z
 # farther than 2 from 0 never comes back, so a point that stays within 2 for 1000 steps counts as part of the set.
+import "optionals" only [{_ or _}].
 
 Struct [$real Float64, $imaginary Float64] → Complex.
 
@@ -25,7 +26,7 @@ core {
 
 core {given (List of U8String) $arguments} (Result of Integer) {
   first of arguments; match [$none {nothing}, $some {Integer from _}] → (Integer?) size.
-  (Result of Integer) [$succeeded (size match [$none {100}, $some {_}])]
+  (Result of Integer) [$succeeded (size or 100)]
 }.
 input {size} (Result of Integer) {program arguments; given _}.
 core {problem ValidationError $problem} TerminalText {TerminalText of (problem $message)}.

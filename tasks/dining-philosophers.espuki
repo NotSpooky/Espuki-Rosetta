@@ -7,6 +7,7 @@
 # the forks have numbers, and everyone takes the fork with the lower number first. The holder of the highest fork in
 # use then never waits for a fork that somebody holds, so somebody can always eat. The program also lets everyone take
 # the left fork first. That is the circle, and a time limit ends that dinner.
+import "optionals" only [{_ has a value}].
 
 # Only one philosopher at a time can use the value of a fork, which the compiler checks.
 Exclusive of (Struct [$number NaturalNumber]) → Fork.
@@ -98,7 +99,7 @@ core {
     ] → outcome.
     ["  ", (pair $first) $name, " ", outcome] separated by ""
   } → lines.
-  count of forks where {_ match [$none {false}, $some {true}]} → left.
+  count of forks where {_ has a value} → left.
   TerminalText of ((lines followed by [["  Forks on the table at the end: ", U8String of left] separated by ""]) separated by "\n")
 }.
 

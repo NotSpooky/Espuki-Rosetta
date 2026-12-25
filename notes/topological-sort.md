@@ -20,10 +20,9 @@ for the next one, so its time grows with the square of their number, and it list
 core {names} (Set of U8String) {(Set of U8String) of ["b", "a", "b"]}.
 ```
 The solution uses `Map [$key U8String, $value Nothing]`, which reads worse: adding an item is `with name as (nothing)`, and
-asking for it is `members at name; match [$none {false}, $some {true}]`.
+asking for it is `(members at name) has a value`.
 
 ## Missing
-- A map has no `has key` and no lookup with a default, so the same `match` appears again and again.
 - A map cannot give its keys alone (`entries of map; map {_ $key}` does it).
 
 ## Hard to find

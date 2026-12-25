@@ -5,6 +5,8 @@
 
 import "algorithms" only [{sum of _}].
 
+import "optionals" only [{values in _}, {first value for _ from _}].
+
 # A board where no queen attacks another one, since these constructors are the only way to make one. Each row from the
 # top has one queen, and the columns of the queens start with the one of the last row.
 Struct [$size Integer, $columns (List of Integer)] made by [
@@ -28,18 +30,14 @@ core {Board $board is full} Boolean {(length of (board $columns)) equals ((Natur
 
 # The boards with one more queen in the next row, from left to right.
 core {next boards of Board $board} (List of Board) {
-  (0 until (board $size)) map {board with the next queen in column _}; keep {_ match [$none {false}, $some {true}]}; map {_!}
+  (0 until (board $size)) map {board with the next queen in column _}; values in _
 }.
 
-# The first full board that some boards lead to. A board that leads to none gives its turn to the one after it.
-core {first solution from (List of Board) $boards} Board? {
-  (first of boards) match [
-    $none {nothing},
-    $some {
-      _ → board.
-      (board is full) match [$true {board}, $false {first solution from (next boards of board)}] → (Board?) solution.
-      solution match [$some {_}, $none {first solution from (boards without first 1)}]
-    }
+# The first full board that a board leads to, if there is one.
+core {solution from Board $board} Board? {
+  (board is full) match [
+    $true {board},
+    $false {first value for (next boards of board) from {solution from _}}
   ]
 }.
 
@@ -58,7 +56,7 @@ core {picture of Board $board} U8String {
 }.
 
 core {report for Integer $size and counts up to Integer $largest} TerminalText {
-  empty board of size size; first solution from [_]; match [$none {"No solution."}, $some {picture of _}] → solution.
+  empty board of size size; solution from _; match [$none {"No solution."}, $some {picture of _}] → solution.
   (1 through largest) map {
     [U8String of _, U8String of (count of solutions from (empty board of size _))] separated by ": "
   } → counts.

@@ -13,6 +13,8 @@ import "algorithms" only [
   {_ start with _}
 ].
 
+import "optionals" only [{_ has a value}].
+
 Struct [$pattern (List of Char), $replacement (List of Char), $isLast Boolean] → Rule.
 
 # A line that is neither a comment nor a rule, with its number from 1.
@@ -71,7 +73,7 @@ core {rules in U8String $ruleset} reading {
 
 # The text that the rules give. As any program, some rules never end.
 core {(List of Char) $text rewritten by (List of Rule) $rules} (List of Char) {
-  first of rules where {(position of (_ $pattern) in text) match [$none {false}, $some {true}]}; match [
+  first of rules where {(position of (_ $pattern) in text) has a value}; match [
     $none {text},
     $some {
       _ → rule.

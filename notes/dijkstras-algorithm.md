@@ -29,8 +29,6 @@ core {grouped (List of NaturalNumber) $numbers} Groups {
 - The function is what the DRY rule asks for, so this is easy to write. The solution writes the lookup in the fold.
 
 ## Missing
-- **There is no `map has key` and no lookup with a default.** The code repeats
-  `match [$none {false}, $some {true}]` and `match [$none {[]}, $some {_}]`.
 - The queue gives the largest priority first, and there is no direct way to turn a number around: the cost becomes
   `((Integer of 0) minus (Integer of total)!)!`.
 

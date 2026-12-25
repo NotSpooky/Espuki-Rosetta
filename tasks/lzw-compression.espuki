@@ -2,6 +2,8 @@
 #
 # Compress data with the Lempel-Ziv-Welch algorithm, and get the data back from the codes alone. The codes 0 to 255 are
 # the bytes. Each code that the compressor writes adds a sequence to the dictionary: the one of the code and the next byte.
+import "optionals" only [{_ or _}].
+
 import "streams" only [{text from _}, {utf8 bytes of _}].
 
 core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
@@ -78,7 +80,7 @@ core {decompressed (List of NaturalNumber) $codes} (List of byte)? {
 }.
 
 core {text of (List of NaturalNumber) $codes} U8String {
-  (decompressed codes) match [$none {nothing}, $some {text from _}]; match [$none {"these codes are not a text"}, $some {_}]
+  (decompressed codes) match [$none {nothing}, $some {text from _}]; or "these codes are not a text"
 }.
 
 core {lines for U8String $text} U8String {

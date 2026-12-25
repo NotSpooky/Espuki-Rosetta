@@ -6,6 +6,8 @@
 
 import "priority-queue.espuki" only [{QueueOf _ with parts _}, {_ with _ at priority _}, {_ without its top}].
 
+import "optionals" only [{_ has a value}, {_ or _}].
+
 Struct [$from U8String, $to U8String, $cost NaturalNumber] → Edge.
 
 # The edges that could be the last one of a path, first the one whose path has the lowest cost.
@@ -14,7 +16,7 @@ QueueOf Edge with parts Frontier → Frontier.
 # The last edge of the best path to each node that has one. Its cost is the one of the whole path.
 Map [$key U8String, $value Edge] → LastEdges.
 
-core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; match [$none {[]}, $some {_}]}.
+core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; or []}.
 
 core {exits in (List of Edge) $edges} (Map [$key U8String, $value (List of Edge)]) {
   edges fold from ((Map [$key U8String, $value (List of Edge)]) of []) {
@@ -46,7 +48,7 @@ core {
       _ $item → nearest.
       nearest $to → node.
       frontier without its top → rest.
-      ((node equals start) or (found at node; match [$none {false}, $some {true}])) match [
+      ((node equals start) or (found at node; has a value)) match [
         $true {shortest paths from start by exits with rest after found},
         $false {
           shortest paths from start by exits with (rest through (exits of node) after (nearest $cost)) after (found with node as nearest)

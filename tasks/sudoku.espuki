@@ -5,6 +5,8 @@
 
 import "algorithms" only [{chunks of _ by _}].
 
+import "optionals" only [{first value for _ from _}].
+
 # The digits of a cell, and the place of a cell from left to right and then from top to bottom.
 core {digit} Type {Bounded [$minimum 1, $maximum 9]}.
 
@@ -50,18 +52,6 @@ Struct [$digits (Map [$key place, $value digit]), $options (options by place)] m
   }
 ] → Grid.
 
-# The first result that a block gives for the items of a list. It does not try the items after that one.
-core {
-  first result for (List of (Type $itemType)) $items of (Block [$input itemType, $result ((Type $resultType)?)]) $attempt
-} resultType? {
-  (first of items) match [
-    $none {nothing},
-    $some {
-      (attempt of _) match [$some {_}, $none {first result for (items without first 1) of attempt}]
-    }
-  ]
-}.
-
 # The first full grid that has the digits of another one. It fills the empty cell with the fewest options first, so a
 # cell without options ends the search of that grid.
 core {solution of Grid $grid} Grid? {
@@ -69,7 +59,7 @@ core {solution of Grid $grid} Grid? {
     $none {grid},
     $some {
       _ → cell.
-      first result for (cell $value) of {(grid with _ in (cell $key)) match [$none {nothing}, $some {solution of _}]}
+      first value for (cell $value) from {(grid with _ in (cell $key)) match [$none {nothing}, $some {solution of _}]}
     }
   ]
 }.

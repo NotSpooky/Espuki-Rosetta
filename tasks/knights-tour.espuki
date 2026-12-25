@@ -3,6 +3,7 @@
 # Move a knight over a chessboard so that it visits each square exactly once. The input is the first square, and the
 # output is the order of the visits. The program takes the square as its argument, such as "c3", and shows the board with
 # the number of each visit. Without an argument it starts at d1, where the search has to go back from some dead ends.
+import "optionals" only [{_ or _}, {values in _}, {first value for _ from _}].
 
 core {coordinate} Type {Bounded [$minimum 1, $maximum 8]}.
 
@@ -33,21 +34,7 @@ List of Square made by [
   }
 ] → Tour.
 
-core {tours one move after Tour $tour} (List of Tour) {
-  (every square) map {tour then _}; keep {_ match [$none {false}, $some {true}]}; map {_!}
-}.
-
-# The first result that a block gives for the items of a list. It does not try the items after that one.
-core {
-  first result for (List of (Type $itemType)) $items of (Block [$input itemType, $result ((Type $resultType)?)]) $attempt
-} resultType? {
-  (first of items) match [
-    $none {nothing},
-    $some {
-      (attempt of _) match [$some {_}, $none {first result for (items without first 1) of attempt}]
-    }
-  ]
-}.
+core {tours one move after Tour $tour} (List of Tour) {(every square) map {tour then _}; values in _}.
 
 # The first tour of the whole board that starts as another one. It tries first the squares with the fewest ways out
 # (Warnsdorff's rule), since they are the hardest to reach later, and goes back when a square leads to no tour.
@@ -55,7 +42,7 @@ core {full tour after Tour $tour} Tour? {
   ((length of tour) equals (length of (every square))) match [
     $true {tour},
     $false {
-      (tours one move after tour) sorted by {length of (tours one move after _)}; first result for _ of {full tour after _}
+      (tours one move after tour) sorted by {length of (tours one move after _)}; first value for _ from {full tour after _}
     }
   ]
 }.
@@ -89,7 +76,7 @@ core {name of Square $square} U8String {
 
 # The square that the first argument of the program names, or d1 without arguments.
 core {start in (List of U8String) $arguments} (Result of Square) {
-  (first of arguments) match [$none {"d1"}, $some {_}] → name.
+  (first of arguments) or "d1" → name.
   (square named name) match [
     $none {
       name joined with " is not a square of the board. Give one such as c3."; [$failed (ValidationError [$message _])]

@@ -29,7 +29,6 @@ Missing:
   two types look the same in it. I built the map with a `fold`.
 - Nothing replaces the item at a position of a list (`items with 1 as 7` only works for maps), so a grid that changes has to
   be a map. For Sudoku a map from places to digits is good anyway.
-- The first result of a block that gives an optional (see the notes of n-queens).
 
 Hard to find in the documents: a name for a type that stays equal to it. `Bounded [...] → Digit` makes a new type that needs
 conversions for arithmetic. A function without parameters, `core {digit} Type {Bounded [...]}`, gives the short name that I

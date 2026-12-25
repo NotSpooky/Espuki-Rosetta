@@ -7,6 +7,8 @@
 
 import "algorithms" only [{_ without repeats}, {difference of _ and _}].
 
+import "optionals" only [{_ has a value}, {_ or _}].
+
 # The libraries on the other side of each dependency, by library. A library without any can be missing.
 Map [$key U8String, $value (List of U8String)] → Links.
 
@@ -15,7 +17,7 @@ Sum [
   $impossible (Struct [$unplaced (List of U8String), $cycle (List of U8String)])
 ] → Sorting.
 
-core {Links $links of U8String $library} (List of U8String) {links at library; match [$none {[]}, $some {_}]}.
+core {Links $links of U8String $library} (List of U8String) {links at library; or []}.
 
 core {rows of U8String $table} (List of (List of U8String)) {
   table split by "\n"; map {_ split by " "; keep {(length of _) greater than 0}}; keep {(length of _) greater than 0}
@@ -78,7 +80,7 @@ core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of 
   unplaced fold from ((Map [$key U8String, $value Nothing]) of []) {(_ $accumulated) with (_ $item) as nothing} → members.
   unplaced fold from ((Map [$key U8String, $value U8String]) of []) {
     _ → step.
-    first of (dependencies of (step $item)) where {members at _; match [$none {false}, $some {true}]} → blocker.
+    first of (dependencies of (step $item)) where {members at _; has a value} → blocker.
     (step $accumulated) with (step $item) as blocker!
   } → blockers.
   unplaced fold from (first of unplaced)! {(blockers at (_ $accumulated))!} → start.

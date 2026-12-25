@@ -12,15 +12,6 @@ rejects `Board [...]` anywhere else with a clear message. This worked at the fir
 
 ## Difficulties
 
-Missing:
-
-- Nothing keeps the values of a list of optionals. The code needs
-  `keep {_ match [$none {false}, $some {true}]}; map {_!}`, which says one idea in two steps and has an assertion that can
-  never fail. The same line is in the solution of the knight's tour. A function such as `values of (List of T?)` would do.
-- Nothing gives the first result of a block that gives an optional, which is what a search needs (`first of _ where` only
-  takes a block that gives true or false). This solution calls itself on the rest of the list. The other two solutions
-  define `first result for _ of _`, which could be in the module "algorithms".
-
 Hard to read, but not wrong:
 
 - Each command, also `search` and `run`, writes the note "This call was not computed at compile time because it needs more

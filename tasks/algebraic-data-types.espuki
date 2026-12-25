@@ -6,6 +6,8 @@
 
 import "algorithms" only [{order of the item _ and _}].
 
+import "optionals" only [{_ has a value}, {_ or _}].
+
 Sum [$red Nothing, $black Nothing] → Color.
 
 Sum [$empty Nothing, $node Node] → Tree.
@@ -78,7 +80,7 @@ core {balanced Tree $left before Integer $number before Tree $right} Tree {
     }
   ] fold from (tree with black and left before number before right) {
     _ → step.
-    (step $item) match [$none {step $accumulated}, $some {_}]
+    (step $item) or (step $accumulated)
   }
 }.
 
@@ -149,7 +151,7 @@ core {black levels of Tree $tree} NaturalNumber? {
         $true {
           (node $color) match [
             $red {
-              (children any {(red node of _) match [$none {false}, $some {true}]}) match [$true {nothing}, $false {levels at 0}]
+              (children any {(red node of _) has a value}) match [$true {nothing}, $false {levels at 0}]
             },
             $black {(levels at 0) match [$none {nothing}, $some {(_ plus 1)!}]}
           ]

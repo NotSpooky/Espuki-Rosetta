@@ -25,9 +25,6 @@ from the notes of a task and was not repeated afterwards.
 
 These functions are also missing, and several solutions had to write them:
 
-- the first result of a block that gives an optional (knight's tour, Sudoku)
-- the values that exist in a list of optionals (N-queens, knight's tour)
-- whether a map has a key, and a lookup with a default value (Dijkstra's algorithm, topological sort)
 - the first entry of a map, and a priority queue (priority queue, Huffman coding)
 - powers of integers (arbitrary-precision integers)
 - finding and replacing a text inside another one (Markov algorithm)
