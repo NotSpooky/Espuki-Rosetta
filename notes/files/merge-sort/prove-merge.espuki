@@ -1,0 +1,48 @@
+# The merge sort of the task for integers, with properties of its merge.
+import "proofs".
+
+core {
+  merge (List of Integer) $left and (List of Integer) $right onto (List of Integer) $merged
+} (List of Integer) {
+  (first of left) match [
+    $none {merged followed by right},
+    $some {
+      _ → firstItem.
+      (first of right) match [
+        $none {merged followed by left},
+        $some {
+          _ → secondItem.
+          # Of two equal items, the one on the left goes first, so equal items keep their order.
+          (secondItem less than firstItem) match [
+            $true {merge left and (right without first 1) onto (merged followed by [secondItem])},
+            $false {merge (left without first 1) and right onto (merged followed by [firstItem])}
+          ]
+        }
+      ]
+    }
+  ]
+}.
+
+core {merge sorted (List of Integer) $items} (List of Integer) {
+  (length of items) divided by 2 → middle.
+  (middle equals 0) match [
+    $true {items},
+    $false {
+      merge sorted (first middle of items) → left.
+      merge sorted (items without first middle) → right.
+      ((right at 0) less than (last of left)!) match [
+        $true {merge left and right onto []},
+        # The halves are already in order, one after the other.
+        $false {left followed by right}
+      ]
+    }
+  ]
+}.
+
+core {merge keeps the length (List of Integer) $left (List of Integer) $right (List of Integer) $merged} Property {
+  always ((length of (merge left and right onto merged)) equals (((length of left) plus (length of right))! plus (length of merged))!)
+}.
+
+core {sort keeps the length (List of Integer) $items} Property {
+  always ((length of (merge sorted items)) equals (length of items))
+}.

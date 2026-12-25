@@ -6,27 +6,22 @@
 # The types whose values have an order: the ones with a function `_ less than _`.
 import "algorithms" only [Ordered].
 
-# The merged items followed by the ones of two sorted lists that are not used yet. The lists stay whole and positions go
-# through them, because taking the first item off a list moves all the others.
+# The merged items followed by the ones of two sorted lists that are left.
 core {
-  merge (List of (Ordered $itemType)) $first from NaturalNumber $firstUsed and (List of itemType) $second from NaturalNumber $secondUsed onto (List of itemType) $merged
+  merge (List of (Ordered $itemType)) $left and (List of itemType) $right onto (List of itemType) $merged
 } (List of itemType) {
-  (firstUsed equals (length of first)) match [
-    $true {merged followed by (second without first secondUsed)},
-    $false {
-      (secondUsed equals (length of second)) match [
-        $true {merged followed by (first without first firstUsed)},
-        $false {
-          first at firstUsed → firstItem.
-          second at secondUsed → secondItem.
-          # Of two equal items, the one of the first list goes first, so equal items keep their order.
+  (first of left) match [
+    $none {merged followed by right},
+    $some {
+      _ → firstItem.
+      (first of right) match [
+        $none {merged followed by left},
+        $some {
+          _ → secondItem.
+          # Of two equal items, the one on the left goes first, so equal items keep their order.
           (secondItem less than firstItem) match [
-            $true {
-              merge first from firstUsed and second from (secondUsed plus 1)! onto (merged followed by [secondItem])
-            },
-            $false {
-              merge first from (firstUsed plus 1)! and second from secondUsed onto (merged followed by [firstItem])
-            }
+            $true {merge left and (right without first 1) onto (merged followed by [secondItem])},
+            $false {merge (left without first 1) and right onto (merged followed by [firstItem])}
           ]
         }
       ]
@@ -42,7 +37,7 @@ core {merge sorted (List of (Ordered $itemType)) $items} (List of itemType) {
       merge sorted (first middle of items) → left.
       merge sorted (items without first middle) → right.
       ((right at 0) less than (last of left)!) match [
-        $true {merge left from 0 and right from 0 onto []},
+        $true {merge left and right onto []},
         # The halves are already in order, one after the other.
         $false {left followed by right}
       ]

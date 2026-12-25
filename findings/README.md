@@ -9,8 +9,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Problem | Example | Measured |
 |---|---|---|
-| `_ without first 1` takes time in proportion to the list. | `take-from-front` | 100,000 items: 0.33 s; 200,000: 1.4 s |
-| Shell code has no loop over a list, and a function that calls itself is slow. | `shell-loop-over-list` | 320,000 items: 3.7 s |
 | A struct of two numbers in a tail call is slower than the two numbers apart. | `loop-with-struct`, `loop-with-numbers` | 1.48 s and 0.70 s |
 | Text and division of very large integers grow with the square of the digits. | `large-integer-text` | Notes: 2.8 million digits to text in 5.4 s |
 

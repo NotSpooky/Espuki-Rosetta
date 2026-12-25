@@ -7,7 +7,7 @@ its temporary file is not left behind.
 **The input file.** The program writes `/tmp/synchronous-concurrency-<time>-input.txt` and deletes it in a `finally` block.
 It does not use the name `input.txt`, because that could replace a file of the person who runs it.
 
-## Slow
+## Slow at commit 6a311d2, fixed in e55d909
 
 - **Walking over a list in shell code takes quadratic time.** Shell code has no loop over a list, so a function calls
   itself with `list without first 1`:

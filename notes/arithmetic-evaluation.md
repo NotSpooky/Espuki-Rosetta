@@ -5,17 +5,10 @@ the problems and their positions by hand. The minimal examples are in the same f
 
 ## Defects
 
-- `items without first 1` copies the rest of the list, also when nothing else holds the list. Taking 200,000 numbers one
-  by one from the front takes 1.4 s (`../findings/take-from-front.espuki`), and from the end 0.002 s (`files/arithmetic-evaluation/drain-back.espuki`).
-- My first parser kept the rest of the tokens after each part, as `tests/programs/expressions.espuki` does. Each open call
-  kept its copy (`files/arithmetic-evaluation/arithmetic-with-copies.espuki`, and `files/arithmetic-evaluation/long-expression.espuki` for the measurements). The solution keeps
-  one list and the index of the next token, although the guidelines prefer code without indices.
-
-  | Additions in the text | With copies | With an index |
-  | --- | --- | --- |
-  | 10,000 | 0.6 s, 775 MB | 0.01 s, 12 MB |
-  | 20,000 | 3.5 s, about 3 GB (estimated) | 0.02 s, 24 MB |
-
+- Solved in e55d909: the rest of a list, `items without first 1`, was a copy. A parser that kept the rest of the tokens after
+  each part (`files/arithmetic-evaluation/arithmetic-with-copies.espuki`, and `files/arithmetic-evaluation/long-expression.espuki`
+  for the measurements) needed 3.5 s and about 3 GB (estimated) for 20,000 additions. It now takes 0.02 s and 20 MB, the same as
+  the solution, which keeps one list and the index of the next token.
 - `format` breaks a long signature but keeps some long definitions on one line. For
   `core {no Type $wanted because Cause $cause at ...} (attempt of wanted) {...}` it gives a line of 169 characters.
 
