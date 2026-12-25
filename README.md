@@ -10,7 +10,7 @@ well-known problems, and they test its compiler with programs of many kinds.
 
 ## Checking the solutions
 
-The solutions need the `espuki` compiler of the commit 3de3e59 or a newer one.
+The solutions need the `espuki` compiler of the commit 7f4dbfb or a newer one.
 
 ```sh
 ./check.sh <path of espuki>             # every task
