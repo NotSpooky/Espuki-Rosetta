@@ -14,10 +14,6 @@ program prints for all the 64 starting squares: all are legal and equal to the o
 
 Missing:
 
-- A struct cannot be the key of a map: `The keys of a map must be numbers, characters or U8String texts, but $key is Point.`
-  Example: `(Map [$key Point, $value Integer]) of []` with `Struct [$x Integer, $y Integer] → Point.` A map from squares to
-  turns was my first design. A list of squares with `contains` replaced it, which is enough for 64 squares. For large grids
-  each program has to turn a place into a number by hand.
 - `list at index` does not take a bounded integer, although one from 0 up always fits in a NaturalNumber:
   `["a", "b"] at (place minus 1)`, where `place` is a `Bounded [$minimum 1, $maximum 2]`, needs
   `(NaturalNumber of (place minus 1))`. The error names that conversion, so it was quick to solve.

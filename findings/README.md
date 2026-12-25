@@ -15,7 +15,6 @@ from the notes of a task and was not repeated afterwards.
 
 | Need | Example |
 |---|---|
-| Structs as keys of a map | `struct-key` |
 | Generic types that contain themselves, such as a tree of any type | `recursive-parametrized-type` |
 | Nested patterns, and an arm for all other cases in `match` | `nested-pattern` |
 | A list of struct literals as a list of a struct type with a name | `pairs-as-structs` |

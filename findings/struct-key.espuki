@@ -1,3 +1,0 @@
-Struct [$x Integer, $y Integer] → Point.
-core {t} U8String {(Map [$key Point, $value Integer]) of [] → points. U8String of (length of points)}.
-shell {main} Nothing {print (TerminalText of (t))}.

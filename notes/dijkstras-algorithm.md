@@ -29,8 +29,6 @@ core {grouped (List of NaturalNumber) $numbers} Groups {
 - The function is what the DRY rule asks for, so this is easy to write. The solution writes the lookup in the fold.
 
 ## Missing
-- **Structs cannot be keys of a map**: "The keys of a map must be numbers, characters or U8String texts, but $key is
-  Point." The grid test had to write each `Point` as a text such as "12,7".
 - **There is no `map has key` and no lookup with a default.** The code repeats
   `match [$none {false}, $some {true}]` and `match [$none {[]}, $some {_}]`.
 - The queue gives the largest priority first, and there is no direct way to turn a number around: the cost becomes
