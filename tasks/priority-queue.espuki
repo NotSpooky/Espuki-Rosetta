@@ -59,9 +59,7 @@ core {
         $node (top with [$rank ((rank of second) plus 1)!, $left first, $right second])
       ]
     },
-    $false {
-      (QueueOf itemType) [$node (top with [$rank ((rank of first) plus 1)!, $left second, $right first])]
-    }
+    $false {node top over second and first}
   ]
 }.
 
