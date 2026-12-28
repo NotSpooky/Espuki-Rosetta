@@ -7,4 +7,4 @@ core {asked in (List of U8String) $arguments} (Result of NaturalNumber) {
 }.
 input {asked} (Result of NaturalNumber) {program arguments; asked in _}.
 core {report NaturalNumber $count} TerminalText {TerminalText of (U8String of (depth count))}.
-shell {main} Nothing {asked; match [$succeeded {print (report _)}, $failed {nothing}]}.
+shell {main} Nothing {asked; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

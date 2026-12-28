@@ -22,4 +22,4 @@ core {report (List of NaturalNumber) $numbers} TerminalText {
   ] → (List of (Block [$input Nothing, $result U8String])) operations.
   TerminalText of ((operations at (numbers at 0)) of (nothing))
 }.
-shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {nothing}]}.
+shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

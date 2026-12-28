@@ -30,4 +30,4 @@ core {report (List of NaturalNumber) $numbers} TerminalText {
     $false {U8String of (small of (numbers at 1) and (numbers at 2))}
   ]; TerminalText of _
 }.
-shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {nothing}]}.
+shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

@@ -47,7 +47,7 @@ core {pause from (List of (Bounded [$minimum 0, $maximum 255])) $bytes} (Result 
 input {random pause} (Result of NaturalNumber) {pause from (1 random bytes)}.
 
 shell {spend some time} Nothing {
-  (random pause) match [$failed {throw "There is no random time."}, $succeeded {wait _ milliseconds}]
+  (random pause) match [$failed {throw (_ $message)}, $succeeded {wait _ milliseconds}]
 }.
 
 # The place of a fork on the table is a queue, which gives the fork to one philosopher at a time. The others wait
