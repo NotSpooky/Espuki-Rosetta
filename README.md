@@ -1,22 +1,24 @@
 # Rosetta Code tasks in Espuki
 
-Solutions of tasks from [Rosetta Code](https://rosettacode.org) written in Espuki. They are examples of the language on
-well-known problems, and we also use them to test the compiler with many kinds of programs.
+This is a collection of tasks from [Rosetta Code](https://rosettacode.org), solved in Espuki. If you are learning the language, you can use
+them as examples. We also use them to test the compiler.
 
-- `tasks/<name>.espuki` is the solution. The first lines have the address of the task and what it asks for.
-- `expected/<name>.txt` is the output that the program must print, taken from the task or calculated separately.
-- `notes/<name>.md` explains how we checked the expected output and what was difficult to write in Espuki.
-- `findings/` has the problems that we found in the language, with short programs to reproduce them.
+We wrote all the solutions ourselves, without using code from Rosetta Code.
 
-## Checking the solutions
+## Contents
 
-You need the `espuki` compiler at commit 7f4dbfb or newer.
+* `tasks/<name>.espuki`: the solution, with a link to the task and a short description at the top
+* `expected/<name>.txt`: the correct output, from the task or calculated in some other way
+* `notes/<name>.md`: how we checked the output, and anything that was difficult in Espuki
+* `findings/`: problems we found in the language, with short programs to reproduce them
+
+## Running the tasks
+
+You will need the `espuki` compiler, at commit 7f4dbfb or later.
 
 ```sh
 ./check.sh <path of espuki>             # every task
 ./check.sh <path of espuki> 100-doors   # only the named ones
 ```
 
-The script builds each program, runs it natively and in the interpreter, and compares both outputs with the expected one.
-
-We wrote the solutions for this repository. None of the code comes from Rosetta Code.
+Each program is run twice, as a native program and in the interpreter. Both outputs are compared with the correct one.
