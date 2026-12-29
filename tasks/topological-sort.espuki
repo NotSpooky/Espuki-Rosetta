@@ -5,7 +5,7 @@
 # and a library that depends on itself needs nothing for that. When no order exists, say which libraries have no place
 # and show a cycle that prevents it.
 
-import "algorithms" only [{_ without repeats}, {difference of _ and _}].
+import "algorithms" only [{_ without adjacent repeats}, {difference of _ and _}].
 
 import "optionals" only [{_ or _}].
 
@@ -59,7 +59,7 @@ core {
         _ → step.
         (step $accumulated) with (step $item) as (((step $accumulated) at (step $item))! minus 1)!
       } → stillWaiting.
-      (sorted released) without repeats; keep {(stillWaiting at _)! equals 0} → next.
+      (sorted released) without adjacent repeats; keep {(stillWaiting at _)! equals 0} → next.
       (placed followed by ready) then next as stillWaiting allows by dependents
     }
   ]
@@ -88,7 +88,7 @@ core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of 
 core {sorting of U8String $table} Sorting {
   rows of table → rows.
   dependencies in rows → dependencies.
-  (sorted (flattened rows)) without repeats → libraries.
+  (sorted (flattened rows)) without adjacent repeats → libraries.
   (Map [$key U8String, $value NaturalNumber]) of (libraries map {[$key _, $value (length of (dependencies of _))]}) → waiting.
   libraries keep {(waiting at _)! equals 0} → ready.
   [] then ready as waiting allows by (dependents by dependencies) → placed.
