@@ -1,6 +1,6 @@
-import sys
+import os,sys
 sys.set_int_max_str_digits(0); sys.setrecursionlimit(100000)
-E="/work/espuki-rosetta/expected/"
+E=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../../expected/")
 def primes(n): return [k for k in range(2,n+1) if all(k%d for d in range(2,int(k**.5)+1))]
 # Below 1000000: trial division by the primes up to 1000, another method than the sieve.
 small=primes(1000)

@@ -14,7 +14,7 @@ We wrote all the solutions ourselves, without using code from Rosetta Code.
 
 ## Running the tasks
 
-You will need the `espuki` compiler, at commit 7f4dbfb or later.
+You will need the [`espuki` compiler](https://github.com/NotSpooky/Espuki).
 
 ```sh
 ./check.sh <path of espuki>             # every task
