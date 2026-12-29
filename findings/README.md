@@ -1,9 +1,9 @@
 # Problems found in Espuki
 
-These problems came up while solving the tasks. The programs in this folder repeat them, and the notes of each task have
-the details. Times are from native programs built with the compiler at commit `6a311d2`, on a computer that was also doing
-other work. The programs here use the names of the commit `a3467a0`. "Notes" marks a measurement or a result that comes
-from the notes of a task and was not repeated afterwards.
+We found these problems while we solved the tasks. You can reproduce them with the programs in this folder, and the
+details are in the notes of each task. Unless the table gives another commit, we measured the times with native programs
+built with the compiler at commit `6a311d2`, on a computer that was also doing other work. The programs use the function
+names of commit `a3467a0`.
 
 ## Slow
 
@@ -22,5 +22,5 @@ from the notes of a task and was not repeated afterwards.
 | `map` with a block over constants in shell code | `shell-map-of-constants` |
 | Proofs about what a fold keeps true at each step, such as the length of a list that a sort changes | `../notes/files/heapsort/prove-heap` |
 
-The library also has no first entry of a map and no priority queue, which the solutions of the priority queue and of Huffman
-coding had to write.
+The standard library also has no function for the first entry of a map and no priority queue, so we wrote both in the
+solutions for the priority queue and for Huffman coding.

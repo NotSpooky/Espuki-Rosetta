@@ -1,16 +1,16 @@
 # Rosetta Code tasks in Espuki
 
-Solutions of tasks from [Rosetta Code](https://rosettacode.org) written in Espuki. They show how the language solves
-well-known problems, and they test its compiler with programs of many kinds.
+Solutions of tasks from [Rosetta Code](https://rosettacode.org) written in Espuki. They are examples of the language on
+well-known problems, and we also use them to test the compiler with many kinds of programs.
 
-- `tasks/<name>.espuki` is the solution. It starts with the address of the task and what the task asks for.
-- `expected/<name>.txt` is the output that the program must print. It comes from the task or from a separate calculation.
-- `notes/<name>.md` says how the expected output was checked and what was difficult to write in Espuki.
-- `findings/` has the problems found in the language, with short programs that repeat them.
+- `tasks/<name>.espuki` is the solution. The first lines have the address of the task and what it asks for.
+- `expected/<name>.txt` is the output that the program must print, taken from the task or calculated separately.
+- `notes/<name>.md` explains how we checked the expected output and what was difficult to write in Espuki.
+- `findings/` has the problems that we found in the language, with short programs to reproduce them.
 
 ## Checking the solutions
 
-The solutions need the `espuki` compiler of the commit 7f4dbfb or a newer one.
+You need the `espuki` compiler at commit 7f4dbfb or newer.
 
 ```sh
 ./check.sh <path of espuki>             # every task
@@ -19,4 +19,4 @@ The solutions need the `espuki` compiler of the commit 7f4dbfb or a newer one.
 
 The script builds each program, runs it natively and in the interpreter, and compares both outputs with the expected one.
 
-The solutions were written for this repository. None of the code comes from Rosetta Code.
+We wrote the solutions for this repository. None of the code comes from Rosetta Code.
