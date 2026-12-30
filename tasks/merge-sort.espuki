@@ -3,9 +3,6 @@
 # Sort a collection of integers with merge sort: divide it into halves, sort each half the same way, and merge the two
 # sorted halves. A list with one item or none is already in order.
 
-# The types whose values have an order: the ones with a function `_ less than _`.
-import "algorithms" only [Ordered].
-
 # The merged items followed by the ones of two sorted lists that are left.
 core {
   merge (List of (Ordered $itemType)) $left and (List of itemType) $right onto (List of itemType) $merged

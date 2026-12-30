@@ -3,9 +3,6 @@
 # Sort a list with quicksort: choose an item as the pivot, divide the others into the ones before it and the ones after
 # it, sort both parts the same way, and join them around the pivot. It works for any type whose values have an order.
 
-# The types whose values have an order: the ones with a function `_ less than _`.
-import "algorithms" only [Ordered].
-
 # The pivot is the middle item, so a list that is already in order divides into equal parts.
 core {quicksorted (List of (Ordered $itemType)) $items} (List of itemType) {
   ((length of items) at most 1) match [

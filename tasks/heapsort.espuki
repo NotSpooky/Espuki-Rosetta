@@ -3,9 +3,6 @@
 # Sort a collection of integers with heapsort: arrange it as a binary heap, where no item is less than its two children,
 # then swap the root, which is the largest item, with the last item of the heap, and repair the heap without that place.
 
-# The types whose values have an order: the ones with a function `_ less than _`.
-import "algorithms" only [Ordered].
-
 core {
   swap NaturalNumber $first and NaturalNumber $second in (List of (Type $itemType)) $heap
 } (List of itemType) {
