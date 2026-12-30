@@ -16,7 +16,7 @@ Struct [$character Char, $weight NaturalNumber, $code U8String] → CodeRow.
 
 Map [$key Char, $value NaturalNumber] → Counts.
 
-core {counts of U8String $text} Counts {
+The {counts of U8String $text} Counts {
   ((List of Char) of text) fold from (Counts of []) {
     _ → step.
     ((step $accumulated) at (step $item)) match [$none {NaturalNumber of 1}, $some {(_ plus 1)!}] → count.
@@ -25,13 +25,13 @@ core {counts of U8String $text} Counts {
 }.
 
 # The queue with a node in its place: after the nodes that are not heavier, which were there before it.
-core {(List of Node) $queue with node Node $node} (List of Node) {
+The {(List of Node) $queue with node Node $node} (List of Node) {
   boundary in queue where {(_ $weight) at most (node $weight)} → position.
   ((first position of queue) followed by [node]) followed by (queue without first position)
 }.
 
 # The tree of a queue whose nodes go from the lightest to the heaviest, or nothing for an empty queue.
-core {tree of (List of Node) $queue} Tree? {
+The {tree of (List of Node) $queue} Tree? {
   ((length of queue) at most 1) match [
     $true {(first of queue) match [$none {nothing}, $some {_ $tree}]},
     $false {
@@ -43,7 +43,7 @@ core {tree of (List of Node) $queue} Tree? {
   ]
 }.
 
-core {codes in Tree $tree after U8String $prefix with Counts $counts} (List of CodeRow) {
+The {codes in Tree $tree after U8String $prefix with Counts $counts} (List of CodeRow) {
   tree match [
     $leaf {
       _ → character.
@@ -59,13 +59,13 @@ core {codes in Tree $tree after U8String $prefix with Counts $counts} (List of C
 }.
 
 # The codes from the shortest to the longest.
-core {huffman codes of U8String $text} (List of CodeRow) {
+The {huffman codes of U8String $text} (List of CodeRow) {
   counts of text → counts.
   (entries of counts) map {Node [$weight (_ $value), $tree (Tree [$leaf (_ $key)])]}; sorted by {_ $weight} → queue.
   (tree of queue) match [$none {[]}, $some {codes in _ after "" with counts}]; sorted by {length of (_ $code)}
 }.
 
-core {report for U8String $text} TerminalText {
+The {report for U8String $text} TerminalText {
   huffman codes of text → rows.
   rows fold from (NaturalNumber of 0) {
     _ → step.
@@ -83,4 +83,4 @@ core {report for U8String $text} TerminalText {
   ]) separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report for "this is an example for huffman encoding")}.
+To {main} Nothing {print (report for "this is an example for huffman encoding")}.

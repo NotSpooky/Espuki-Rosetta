@@ -7,16 +7,16 @@
 import "algorithms" only [{counted runs of _}].
 
 # The number that describes the groups of equal digits of another one.
-core {description of U8String $digits} U8String {
+The {description of U8String $digits} U8String {
   counted runs of ((List of Char) of digits); map {(U8String of (_ $count)) joined with (U8String of (_ $item))}; separated by ""
 }.
 
 # The first members of the sequence that starts with `start`.
-core {first NaturalNumber $count members from U8String $start} (List of U8String) {
+The {first NaturalNumber $count members from U8String $start} (List of U8String) {
   (1 until count) fold from [start] {
     _ $accumulated → members.
     members followed by [description of (last of members)!]
   }
 }.
 
-shell {main} Nothing {print (TerminalText of ((first 12 members from "1") separated by "\n"))}.
+To {main} Nothing {print (TerminalText of ((first 12 members from "1") separated by "\n"))}.

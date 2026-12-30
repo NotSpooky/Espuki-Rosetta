@@ -15,12 +15,12 @@ Struct [$from U8String, $to U8String, $cost NaturalNumber] → Edge.
 # The last edge of the best path to each node that has one. Its cost is the one of the whole path.
 Map [$key U8String, $value Edge] → LastEdges.
 
-core {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; or []}.
+The {(Map [$key U8String, $value (List of Edge)]) $exits of U8String $node} (List of Edge) {exits at node; or []}.
 
 # The frontier has the edges that could be the last one of a path, first the one whose path has the lowest cost. This adds
 # the edges that leave a node whose best path has this cost. The queue gives the largest priority
 # first, so the priority is the cost below 0.
-core {
+The {
   (QueueOf Edge) $frontier through (List of Edge) $leaving after NaturalNumber $cost
 } (QueueOf Edge) {
   leaving fold from frontier {
@@ -32,7 +32,7 @@ core {
 
 # Takes the cheapest path of the frontier in each turn. No later path can be cheaper, because the costs are not
 # negative, so the first path that reaches a node is its best one.
-core {
+The {
   shortest paths from U8String $start by (Map [$key U8String, $value (List of Edge)]) $exits with (QueueOf Edge) $frontier after LastEdges $found
 } LastEdges {
   frontier match [
@@ -51,13 +51,13 @@ core {
   ]
 }.
 
-core {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
+The {shortest paths from U8String $start in (List of Edge) $edges} LastEdges {
   edges grouped by {_ $from} → exits.
   shortest paths from start by exits with ((empty queue of Edge) through (exits of start) after 0) after (LastEdges of [])
 }.
 
 # The nodes from the start to a node, which the last edges give from the end, or nothing for a node without a path.
-core {path from U8String $start to U8String $node along LastEdges $lastEdges} (List of U8String)? {
+The {path from U8String $start to U8String $node along LastEdges $lastEdges} (List of U8String)? {
   (node equals start) match [
     $true {[start]},
     $false {
@@ -71,7 +71,7 @@ core {path from U8String $start to U8String $node along LastEdges $lastEdges} (L
   ]
 }.
 
-core {example edges} (List of Edge) {
+The {example edges} (List of Edge) {
   [
     Edge [$from "a", $to "b", $cost 7],
     Edge [$from "a", $to "c", $cost 9],
@@ -85,11 +85,11 @@ core {example edges} (List of Edge) {
   ]
 }.
 
-core {line for the path to U8String $node along LastEdges $lastEdges} U8String {
+The {line for the path to U8String $node along LastEdges $lastEdges} U8String {
   (path from "a" to node along lastEdges) match [$none {"There is no path to " joined with node}, $some {_ separated by " -> "}]
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   shortest paths from "a" in (example edges) → lastEdges.
   entries of lastEdges; map {
     _ $value → edge.
@@ -99,4 +99,4 @@ core {report} TerminalText {
   TerminalText of ((edgeLines followed by pathLines) separated by "\n")
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

@@ -6,7 +6,7 @@
 #   A(m, n) = A(m - 1, A(m, n - 1))
 
 # The definition as it is written.
-core {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
+The {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
   (m equals 0) match [
     $true {n plus 1},
     $false {
@@ -20,7 +20,7 @@ core {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
 
 # The same function for large results. The definition applies A(m - 1, _) to 1 as many times as n + 1, which a loop does
 # without deep recursion. The rows 1 and 2 have the closed forms n + 2 and 2n + 3.
-core {large ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
+The {large ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
   (m at most 2) match [
     $true {[n plus 1, n plus 2, (n times 2) plus 3] at m},
     $false {
@@ -29,7 +29,7 @@ core {large ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
   ]
 }.
 
-core {row NaturalNumber $m of the table} U8String {
+The {row NaturalNumber $m of the table} U8String {
   0 through 6; map {
     LargeInteger of _ → n.
     ackermann of m and n → value.
@@ -39,7 +39,7 @@ core {row NaturalNumber $m of the table} U8String {
   ["A(", U8String of m, ", 0 to 6): ", values] separated by ""
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   U8String of (large ackermann of 4 and 2) → digits.
   (List of Char) of digits → characters.
   [
@@ -57,4 +57,4 @@ core {report} TerminalText {
   ] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

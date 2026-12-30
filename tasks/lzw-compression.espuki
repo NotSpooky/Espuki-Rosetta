@@ -6,7 +6,7 @@ import "optionals" only [{_ or _}].
 
 import "streams" only [{text from _}, {utf8 bytes of _}].
 
-core {byte} Type {Bounded [$minimum 0, $maximum 255]}.
+The {byte} Type {Bounded [$minimum 0, $maximum 255]}.
 
 # A sequence of the dictionary: the code of the one without its last byte, and that byte.
 Struct [$prefix NaturalNumber, $last byte] → Sequence.
@@ -24,7 +24,7 @@ Struct [
   $sequences (List of (List of byte))
 ] → Decompression.
 
-core {Compression $compression after (byte) $next} Compression {
+The {Compression $compression after (byte) $next} Compression {
   Sequence [$prefix (compression $prefix), $last next] → sequence.
   ((compression $dictionary) at sequence) match [
     $some {compression with [$prefix _]},
@@ -39,7 +39,7 @@ core {Compression $compression after (byte) $next} Compression {
   ]
 }.
 
-core {compressed (List of (byte)) $bytes} (List of NaturalNumber) {
+The {compressed (List of (byte)) $bytes} (List of NaturalNumber) {
   (first of bytes) match [
     $none {[]},
     $some {
@@ -51,7 +51,7 @@ core {compressed (List of (byte)) $bytes} (List of NaturalNumber) {
 
 # The compressor can use the sequence that it just added, which the decompressor does not have yet: it is the previous
 # sequence and its own first byte.
-core {bytes of NaturalNumber $code in Decompression $decompression} (List of byte) {
+The {bytes of NaturalNumber $code in Decompression $decompression} (List of byte) {
   decompression $previous → previous.
   (code less than (length of (decompression $sequences))) match [
     $true {(decompression $sequences) at code},
@@ -59,7 +59,7 @@ core {bytes of NaturalNumber $code in Decompression $decompression} (List of byt
   ]
 }.
 
-core {Decompression $decompression after code NaturalNumber $code} Decompression {
+The {Decompression $decompression after code NaturalNumber $code} Decompression {
   bytes of code in decompression → sequence.
   decompression $previous → previous.
   # The first code adds no sequence, since no code comes before it.
@@ -70,7 +70,7 @@ core {Decompression $decompression after code NaturalNumber $code} Decompression
 
 # The bytes of some codes, or nothing when the compressor cannot write them: the first code is a byte, and each code
 # after it can use one more sequence.
-core {decompressed (List of NaturalNumber) $codes} (List of byte)? {
+The {decompressed (List of NaturalNumber) $codes} (List of byte)? {
   ((codes numbered) all {(_ $item) at most (255 plus (_ $index))!}) match [
     $false {nothing},
     $true {
@@ -80,18 +80,18 @@ core {decompressed (List of NaturalNumber) $codes} (List of byte)? {
   ]
 }.
 
-core {text of (List of NaturalNumber) $codes} U8String {
+The {text of (List of NaturalNumber) $codes} U8String {
   (decompressed codes) match [$none {nothing}, $some {text from _}]; or "these codes are not a text"
 }.
 
-core {lines for U8String $text} U8String {
+The {lines for U8String $text} U8String {
   compressed (utf8 bytes of text) → codes.
   [text, codes map {U8String of _}; separated by " ", text of codes] separated by "\n"
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   # The last code of the second text is the sequence that the compressor just added.
   [lines for "TOBEORNOTTOBEORTOBEORNOT", lines for "ABABABA", text of [65, 300]] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

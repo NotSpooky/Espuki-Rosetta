@@ -16,6 +16,6 @@ The queue is a leftist heap that works for any type of item. Natively it adds, t
    list. A table of data must repeat the name of the type in each row.
 
 ## Hard to find
-- A function that makes a struct type without a name (`core {Type $t with its priority} Type`) cannot be used to find a
+- A function that makes a struct type without a name (`The {Type $t with its priority} Type`) cannot be used to find a
   type in a parameter. The error only says that "the functions with these words take arguments of other types". The guide
   explains it, but the error does not.

@@ -1,4 +1,4 @@
 import "proofs".
-core {parts (List of Integer) $items around Integer $pivot} Property {
+The {parts (List of Integer) $items around Integer $pivot} Property {
   always (((length of (items keep {_ less than pivot})) plus (length of (items keep {pivot at most _})))! equals (length of items))
 }.

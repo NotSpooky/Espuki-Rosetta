@@ -12,10 +12,10 @@ of all its costs is the one of a Python version.
 edges by node took quadratic time for a node with many edges: 10000, 20000 and 40000 edges took 0.11, 0.48 and 2.7 s.
 ```text
 Map [$key NaturalNumber, $value (List of NaturalNumber)] → Groups.
-core {group of NaturalNumber $key in Groups $groups} (List of NaturalNumber) {
+The {group of NaturalNumber $key in Groups $groups} (List of NaturalNumber) {
   groups at key; match [$none {[]}, $some {_}]
 }.
-core {grouped (List of NaturalNumber) $numbers} Groups {
+The {grouped (List of NaturalNumber) $numbers} Groups {
   numbers fold from (Groups of []) {
     _ → step.
     (step $accumulated) with 0 as ((group of 0 in (step $accumulated)) followed by [step $item])

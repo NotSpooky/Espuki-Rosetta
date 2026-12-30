@@ -1,7 +1,7 @@
 # The merge sort of the task for integers, with properties of its merge.
 import "proofs".
 
-core {
+The {
   merge (List of Integer) $left and (List of Integer) $right onto (List of Integer) $merged
 } (List of Integer) {
   (first of left) match [
@@ -23,7 +23,7 @@ core {
   ]
 }.
 
-core {merge sorted (List of Integer) $items} (List of Integer) {
+The {merge sorted (List of Integer) $items} (List of Integer) {
   (length of items) divided by 2 → middle.
   (middle equals 0) match [
     $true {items},
@@ -39,10 +39,10 @@ core {merge sorted (List of Integer) $items} (List of Integer) {
   ]
 }.
 
-core {merge keeps the length (List of Integer) $left (List of Integer) $right (List of Integer) $merged} Property {
+The {merge keeps the length (List of Integer) $left (List of Integer) $right (List of Integer) $merged} Property {
   always ((length of (merge left and right onto merged)) equals (((length of left) plus (length of right))! plus (length of merged))!)
 }.
 
-core {sort keeps the length (List of Integer) $items} Property {
+The {sort keeps the length (List of Integer) $items} Property {
   always ((length of (merge sorted items)) equals (length of items))
 }.

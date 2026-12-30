@@ -6,7 +6,7 @@
 Struct [$real Float64, $imaginary Float64] → Complex.
 
 # How many steps z stays within 2 of 0, up to a limit.
-core {
+The {
   steps of Complex $point from Complex $z after NaturalNumber $steps up to NaturalNumber $limit
 } NaturalNumber {
   ((z $real) times (z $real))! → realSquare.
@@ -24,7 +24,7 @@ core {
 }.
 
 # `#` for a point of the set, and for the others a darker character the longer they stay near 0.
-core {character of Complex $point} Char {
+The {character of Complex $point} Char {
   steps of point from point after 0 up to 1000 → steps.
   (List of Char) of " .:-=+*%@" → shades.
   (steps equals 1000) match [$true {"#"}, $false {shades at (minimum of [steps, 8])!}]
@@ -32,7 +32,7 @@ core {character of Complex $point} Char {
 
 # The imaginary part goes from -1.2 to 1.2 in steps of 0.1, one for each line, and the real part from -2.2 to 0.8 in steps
 # of 0.05, since a character is about twice as high as it is wide.
-core {drawing} TerminalText {
+The {drawing} TerminalText {
   (Integer of -12) through 12; map {
     ((exact Float64 of _) divided by 10.0)! → imaginary.
     (Integer of -44) through 16; map {
@@ -41,4 +41,4 @@ core {drawing} TerminalText {
   }; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print drawing}.
+To {main} Nothing {print drawing}.

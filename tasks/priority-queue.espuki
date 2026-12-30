@@ -9,7 +9,7 @@ import "algorithms" only [{_ values from _ by _}].
 
 # The queue is a leftist heap: no item has a higher priority than the one above it, and the left side of a node always
 # has at least the rank of the right side, so the path along the right sides is short.
-core {QueueOf Type $itemType} Type {
+The {QueueOf Type $itemType} Type {
   Sum [
     $empty Nothing,
     $node (Struct [
@@ -23,10 +23,10 @@ core {QueueOf Type $itemType} Type {
 }.
 
 # The length of the path along the right sides.
-core {rank of (QueueOf (Type $itemType)) $queue} NaturalNumber {queue match [$empty {0}, $node {_ $rank}]}.
+The {rank of (QueueOf (Type $itemType)) $queue} NaturalNumber {queue match [$empty {0}, $node {_ $rank}]}.
 
 # All the items of two queues. It only follows the right sides, so it takes logarithmic time.
-core {merge (QueueOf (Type $itemType)) $first with (QueueOf itemType) $second} (QueueOf itemType) {
+The {merge (QueueOf (Type $itemType)) $first with (QueueOf itemType) $second} (QueueOf itemType) {
   first match [
     $empty {second},
     $node {
@@ -50,7 +50,7 @@ core {merge (QueueOf (Type $itemType)) $first with (QueueOf itemType) $second} (
 }.
 
 # A queue with the item of a node at the top and two queues below it, the one with the higher rank on the left.
-core {
+The {
   node (Type $nodeType) $top over (QueueOf (Type $itemType)) $first and (QueueOf itemType) $second
 } (QueueOf itemType) {
   ((rank of first) at least (rank of second)) match [
@@ -63,9 +63,9 @@ core {
   ]
 }.
 
-core {empty queue of Type $itemType} (QueueOf itemType) {(QueueOf itemType) [$empty nothing]}.
+The {empty queue of Type $itemType} (QueueOf itemType) {(QueueOf itemType) [$empty nothing]}.
 
-core {
+The {
   (QueueOf (Type $itemType)) $queue with (itemType) $item at priority Integer $priority
 } (QueueOf itemType) {
   empty queue of itemType → nobody.
@@ -73,12 +73,12 @@ core {
 }.
 
 # The queue after taking the item with the highest priority, which a `match` on the queue reads.
-core {(QueueOf (Type $itemType)) $queue without its top} (QueueOf itemType) {queue match [$empty {queue}, $node {merge (_ $left) with (_ $right)}]}.
+The {(QueueOf (Type $itemType)) $queue without its top} (QueueOf itemType) {queue match [$empty {queue}, $node {merge (_ $left) with (_ $right)}]}.
 
-core {Prioritized Type $itemType} Type {Struct [$priority Integer, $item itemType]}.
+The {Prioritized Type $itemType} Type {Struct [$priority Integer, $item itemType]}.
 
 # The items that leave the queue, one by one, after the ones taken before.
-core {
+The {
   (List of (Prioritized (Type $itemType))) $taken followed by all of (QueueOf itemType) $queue
 } (List of (Prioritized itemType)) {
   queue match [
@@ -90,31 +90,31 @@ core {
   ]
 }.
 
-core {chores} (QueueOf U8String) {
+The {chores} (QueueOf U8String) {
   (empty queue of U8String) with "Clear drains" at priority 3; with "Feed cat" at priority 4; with "Make tea" at priority 5
 }.
 
-core {paperwork} (QueueOf U8String) {
+The {paperwork} (QueueOf U8String) {
   (empty queue of U8String) with "Solve RC tasks" at priority 1; with "Tax return" at priority 2
 }.
 
-core {top line for (QueueOf U8String) $queue} U8String {
+The {top line for (QueueOf U8String) $queue} U8String {
   queue match [$empty {"The queue is empty."}, $node {"On top: " joined with (_ $item)}]
 }.
 
-core {task report} TerminalText {
+The {task report} TerminalText {
   merge chores with paperwork → everything.
   ((List of (Prioritized U8String)) of []) followed by all of everything; map {[U8String of (_ $priority), _ $item] separated by " "} → lines.
   TerminalText of (([top line for everything] followed by lines) separated by "\n")
 }.
 
 # Numbers that look random (the generator "minstd" of Park and Miller), the same ones in each run.
-core {NaturalNumber $count random numbers from Integer $seed} (List of Integer) {
+The {NaturalNumber $count random numbers from Integer $seed} (List of Integer) {
   count values from seed by {remainder of (_ times 48271)! divided by 2147483647}
 }.
 
 # Many random priorities: the item of each one is its position.
-core {random report for NaturalNumber $count} TerminalText {
+The {random report for NaturalNumber $count} TerminalText {
   count random numbers from 1; map {remainder of _ divided by 1000000} → priorities.
   priorities numbered; fold from (empty queue of NaturalNumber) {(_ $accumulated) with ((_ $item) $index) at priority ((_ $item) $item)} → everything.
   ((List of (Prioritized NaturalNumber)) of []) followed by all of everything → taken.
@@ -129,7 +129,7 @@ core {random report for NaturalNumber $count} TerminalText {
   ] separated by " ")
 }.
 
-shell {main} Nothing {
+To {main} Nothing {
   print (task report).
   print (random report for 50000).
 }.

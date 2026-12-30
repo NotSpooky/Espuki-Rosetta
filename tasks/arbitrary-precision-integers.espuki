@@ -4,13 +4,13 @@
 
 import "numbers" only [{_ to the power _}].
 
-core {five to the four to the three squared} LargeInteger {
+The {five to the four to the three squared} LargeInteger {
   ((NaturalNumber of 3) to the power 2)! → middle.
   ((NaturalNumber of 4) to the power middle)! → top.
   (LargeInteger of 5) to the power top
 }.
 
-core {report on LargeInteger $number} TerminalText {
+The {report on LargeInteger $number} TerminalText {
   U8String of number → digits.
   (List of Char) of digits → characters.
   [
@@ -23,4 +23,4 @@ core {report on LargeInteger $number} TerminalText {
   ] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report on (five to the four to the three squared))}.
+To {main} Nothing {print (report on (five to the four to the three squared))}.

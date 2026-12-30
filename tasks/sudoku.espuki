@@ -8,16 +8,16 @@ import "algorithms" only [{chunks of _ by _}].
 import "optionals" only [{first value for _ from _}].
 
 # The digits of a cell, and the place of a cell from left to right and then from top to bottom.
-core {digit} Type {Bounded [$minimum 1, $maximum 9]}.
+The {digit} Type {Bounded [$minimum 1, $maximum 9]}.
 
-core {place} Type {Bounded [$minimum 0, $maximum 80]}.
+The {place} Type {Bounded [$minimum 0, $maximum 80]}.
 
-core {options by place} Type {Map [$key place, $value (List of digit)]}.
+The {options by place} Type {Map [$key place, $value (List of digit)]}.
 
-core {every place} (List of place) {(0 through 80) map {(place of _)!}}.
+The {every place} (List of place) {(0 through 80) map {(place of _)!}}.
 
 # Whether two cells are in the same row, column or box, so they cannot have the same digit.
-core {(place) $first and (place) $second share a unit} Boolean {
+The {(place) $first and (place) $second share a unit} Boolean {
   first divided by 9 → firstRow.
   second divided by 9 → secondRow.
   remainder of first divided by 9 → firstColumn.
@@ -29,13 +29,13 @@ core {(place) $first and (place) $second share a unit} Boolean {
 # A grid that follows the rules, since these constructors are the only way to make one. It has its digits, and for each
 # empty cell the digits that its row, its column and its box do not have.
 Struct [$digits (Map [$key place, $value digit]), $options (options by place)] made by [
-  core {empty grid} Grid {
+  The {empty grid} Grid {
     (1 through 9) map {(digit of _)!} → everyDigit.
     (every place) fold from ((options by place) of []) {(_ $accumulated) with (_ $item) as everyDigit} → options.
     Grid [$digits [], $options options]
   },
   # The grid with one more digit, unless the rules do not allow it in that cell.
-  core {Grid $grid with (digit) $added in (place) $target} Grid? {
+  The {Grid $grid with (digit) $added in (place) $target} Grid? {
     ((grid $options) at target) match [$none {false}, $some {_ contains added}]; match [
       $false {nothing},
       $true {
@@ -54,7 +54,7 @@ Struct [$digits (Map [$key place, $value digit]), $options (options by place)] m
 
 # The first full grid that has the digits of another one. It fills the empty cell with the fewest options first, so a
 # cell without options ends the search of that grid.
-core {solution of Grid $grid} Grid? {
+The {solution of Grid $grid} Grid? {
   (entries of (grid $options)) sorted by {length of (_ $value)}; first of _; match [
     $none {grid},
     $some {
@@ -65,12 +65,12 @@ core {solution of Grid $grid} Grid? {
 }.
 
 # The digit that a character of a puzzle gives, or nothing for a period, which is an empty cell.
-core {digit in Char $character} (digit)? {
+The {digit in Char $character} (digit)? {
   (character equals (Char of ".")) match [$true {nothing}, $false {(digit of (Integer from (U8String of character))!)!}]
 }.
 
 # The grid with the digits of 9 rows, or nothing when they break the rules.
-core {grid of (List of U8String) $rows} Grid? {
+The {grid of (List of U8String) $rows} Grid? {
   (rows map {(List of Char) of _}); flattened _ → characters.
   (characters paired with (every place)) fold from ((Grid?) [$some (empty grid)]) {
     _ → step.
@@ -84,13 +84,13 @@ core {grid of (List of U8String) $rows} Grid? {
   }
 }.
 
-core {picture of Grid $grid} U8String {
+The {picture of Grid $grid} U8String {
   (every place) map {((grid $digits) at _) match [$none {"."}, $some {U8String of _}]}; chunks of _ by 3; map {_ separated by " "} → groups.
   chunks of groups by 3; map {_ separated by " | "}; chunks of _ by 3; map {_ separated by "\n"}; separated by "\n------+-------+------\n"
 }.
 
 # A hard puzzle by Arto Inkala, which needs a search with many dead ends.
-core {puzzle} (List of U8String) {
+The {puzzle} (List of U8String) {
   [
     "8........",
     "..36.....",
@@ -104,7 +104,7 @@ core {puzzle} (List of U8String) {
   ]
 }.
 
-core {report on (List of U8String) $rows} TerminalText {
+The {report on (List of U8String) $rows} TerminalText {
   (grid of rows) match [
     $none {TerminalText of "The digits of the puzzle break the rules."},
     $some {
@@ -115,4 +115,4 @@ core {report on (List of U8String) $rows} TerminalText {
   ]
 }.
 
-shell {main} Nothing {print (report on puzzle)}.
+To {main} Nothing {print (report on puzzle)}.

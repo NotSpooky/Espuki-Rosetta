@@ -3,7 +3,7 @@
 # Sort a collection of integers with heapsort: arrange it as a binary heap, where no item is less than its two children,
 # then swap the root, which is the largest item, with the last item of the heap, and repair the heap without that place.
 
-core {
+The {
   swap NaturalNumber $first and NaturalNumber $second in (List of (Type $itemType)) $heap
 } (List of itemType) {
   heap at first → firstItem.
@@ -12,7 +12,7 @@ core {
 }.
 
 # The heap of the first `size` positions after the item at `root` goes down to its place. Below the root it is a heap.
-core {
+The {
   sift down NaturalNumber $root in (List of (Ordered $itemType)) $heap of size NaturalNumber $size
 } (List of itemType) {
   ((root times 2)! plus 1)! → left.
@@ -34,7 +34,7 @@ core {
   ]
 }.
 
-core {heapsorted (List of (Ordered $itemType)) $items} (List of itemType) {
+The {heapsorted (List of (Ordered $itemType)) $items} (List of itemType) {
   length of items → size.
   # The parents, from the last one to the root.
   reversed ((NaturalNumber of 0) until (size divided by 2)); fold from items {sift down (_ $item) in (_ $accumulated) of size size} → heap.
@@ -44,10 +44,10 @@ core {heapsorted (List of (Ordered $itemType)) $items} (List of itemType) {
   }
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   heapsorted [4, 65, 2, -31, 0, 99, 2, 83, 782, 1] → numbers.
   heapsorted ["pear", "fig", "apple", "Kiwi", "fig", "banana"] → words.
   TerminalText of ([numbers map {U8String of _}; separated by " ", words separated by " "] separated by "\n")
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

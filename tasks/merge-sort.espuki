@@ -4,7 +4,7 @@
 # sorted halves. A list with one item or none is already in order.
 
 # The merged items followed by the ones of two sorted lists that are left.
-core {
+The {
   merge (List of (Ordered $itemType)) $left and (List of itemType) $right onto (List of itemType) $merged
 } (List of itemType) {
   (first of left) match [
@@ -26,7 +26,7 @@ core {
   ]
 }.
 
-core {merge sorted (List of (Ordered $itemType)) $items} (List of itemType) {
+The {merge sorted (List of (Ordered $itemType)) $items} (List of itemType) {
   (length of items) divided by 2 → middle.
   (middle equals 0) match [
     $true {items},
@@ -45,9 +45,9 @@ core {merge sorted (List of (Ordered $itemType)) $items} (List of itemType) {
 # A number and the position that it had, with an order that only looks at the number.
 Struct [$number Integer, $position NaturalNumber] → Placed.
 
-core {Placed $first less than Placed $second} Boolean {(first $number) less than (second $number)}.
+The {Placed $first less than Placed $second} Boolean {(first $number) less than (second $number)}.
 
-core {report} TerminalText {
+The {report} TerminalText {
   [4, 65, 2, -31, 0, 99, 2, 83, 782, 1] → numbers.
   merge sorted (numbers numbered; map {Placed [$number (_ $item), $position (_ $index)]}) → placed.
   TerminalText of ([
@@ -56,4 +56,4 @@ core {report} TerminalText {
   ] separated by "\n")
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

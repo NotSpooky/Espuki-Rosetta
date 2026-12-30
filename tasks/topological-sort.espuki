@@ -19,13 +19,13 @@ Sum [
   $impossible (Struct [$unplaced (List of U8String), $cycle (List of U8String)])
 ] → Sorting.
 
-core {Links $links of U8String $library} (List of U8String) {links at library; or []}.
+The {Links $links of U8String $library} (List of U8String) {links at library; or []}.
 
-core {rows of U8String $table} (List of (List of U8String)) {
+The {rows of U8String $table} (List of (List of U8String)) {
   table split by "\n"; map {_ split by " "; keep {(length of _) greater than 0}}; keep {(length of _) greater than 0}
 }.
 
-core {dependencies in (List of (List of U8String)) $rows} Links {
+The {dependencies in (List of (List of U8String)) $rows} Links {
   rows fold from (Links of []) {
     _ → step.
     (first of (step $item))! → library.
@@ -34,7 +34,7 @@ core {dependencies in (List of (List of U8String)) $rows} Links {
 }.
 
 # The libraries that need each library: the dependencies in the other direction.
-core {dependents by Links $dependencies} Links {
+The {dependents by Links $dependencies} Links {
   entries of dependencies; fold from (Links of []) {
     _ → step.
     (step $item) $key → dependent.
@@ -48,7 +48,7 @@ core {dependents by Links $dependencies} Links {
 
 # Kahn's algorithm. All the ready libraries take their places at once, and each library that needs one of them waits
 # for one dependency less. The ones that wait for no more dependencies are ready in the next turn.
-core {
+The {
   (List of U8String) $placed then (List of U8String) $ready as (Map [$key U8String, $value NaturalNumber]) $waiting allows by Links $dependents
 } (List of U8String) {
   ((length of ready) equals 0) match [
@@ -66,7 +66,7 @@ core {
 }.
 
 # The libraries from one to itself, each one before a library that it depends on.
-core {
+The {
   cycle to U8String $start by (Map [$key U8String, $value U8String]) $blockers after (List of U8String) $path
 } (List of U8String) {
   (blockers at (last of path)!)! → next.
@@ -78,14 +78,14 @@ core {
 
 # A cycle among the libraries without a place. Each of them depends on another one of them, so a walk with as many
 # steps as libraries has to end inside a cycle.
-core {cycle among (List of U8String) $unplaced by Links $dependencies} (List of U8String) {
+The {cycle among (List of U8String) $unplaced by Links $dependencies} (List of U8String) {
   set of unplaced → members.
   (Map [$key U8String, $value U8String]) of (unplaced map {[$key _, $value (first of (dependencies of _) where {members has _})!]}) → blockers.
   unplaced fold from (first of unplaced)! {(blockers at (_ $accumulated))!} → start.
   cycle to start by blockers after [start]
 }.
 
-core {sorting of U8String $table} Sorting {
+The {sorting of U8String $table} Sorting {
   rows of table → rows.
   dependencies in rows → dependencies.
   (sorted (flattened rows)) without adjacent repeats → libraries.
@@ -103,7 +103,7 @@ core {sorting of U8String $table} Sorting {
   ]
 }.
 
-core {report on U8String $table} TerminalText {
+The {report on U8String $table} TerminalText {
   (sorting of table) match [
     $order {"Order: " joined with (_ separated by " ")},
     $impossible {
@@ -117,16 +117,16 @@ core {report on U8String $table} TerminalText {
   ]; TerminalText of _
 }.
 
-core {example table} U8String {
+The {example table} U8String {
   "des_system_lib   std synopsys std_cell_lib des_system_lib dw02 dw01 ramlib ieee\ndw01             ieee dw01 dware gtech\ndw02             ieee dw02 dware\ndw03             std synopsys dware dw03 dw02 dw01 ieee gtech\ndw04             dw04 ieee dw01 dware gtech\ndw05             dw05 ieee dware\ndw06             dw06 ieee dware\ndw07             ieee dware\ndware            ieee dware\ngtech            ieee gtech\nramlib           std ieee\nstd_cell_lib     ieee std_cell_lib\nsynopsys"
 }.
 
 # The example with a dependency that closes a cycle.
-core {impossible table} U8String {
+The {impossible table} U8String {
   (example table) split by "dw01             ieee"; separated by "dw01             dw04 ieee"
 }.
 
-shell {main} Nothing {
+To {main} Nothing {
   print (report on (example table)).
   print (report on (impossible table)).
 }.

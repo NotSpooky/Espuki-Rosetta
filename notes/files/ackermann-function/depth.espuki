@@ -1,10 +1,10 @@
 # Counts with one call inside another: the limit is 100000.
-core {depth NaturalNumber $count} NaturalNumber {
+The {depth NaturalNumber $count} NaturalNumber {
   (count equals 0) match [$true {0}, $false {((depth (count minus 1)!) plus 1)!}]
 }.
-core {asked in (List of U8String) $arguments} (Result of NaturalNumber) {
+The {asked in (List of U8String) $arguments} (Result of NaturalNumber) {
   (Result of NaturalNumber) [$succeeded (NaturalNumber from (arguments at 0))!]
 }.
 input {asked} (Result of NaturalNumber) {program arguments; asked in _}.
-core {report NaturalNumber $count} TerminalText {TerminalText of (U8String of (depth count))}.
-shell {main} Nothing {asked; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.
+The {report NaturalNumber $count} TerminalText {TerminalText of (U8String of (depth count))}.
+To {main} Nothing {asked; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

@@ -10,7 +10,7 @@ the problems and their positions by hand. The minimal examples are in the same f
   for the measurements) needed 3.5 s and about 3 GB (estimated) for 20,000 additions. It now takes 0.02 s and 20 MB, the same as
   the solution, which keeps one list and the index of the next token.
 - `format` breaks a long signature but keeps some long definitions on one line. For
-  `core {no Type $wanted because Cause $cause at ...} (attempt of wanted) {...}` it gives a line of 169 characters.
+  `The {no Type $wanted because Cause $cause at ...} (attempt of wanted) {...}` it gives a line of 169 characters.
 
 ## What is missing
 

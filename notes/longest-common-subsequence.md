@@ -15,7 +15,7 @@ links was built, read and freed in 0.28 s, so long chains are not a problem.
 We wanted to go through a table of examples and read the fields of each one:
 
 ```text
-core {report} TerminalText {[$first "a", $second "b"] → pair. TerminalText of (pair $first)}.
+The {report} TerminalText {[$first "a", $second "b"] → pair. TerminalText of (pair $first)}.
 ```
 
 Error: "No function matches `[$first TextLiteral, $second TextLiteral] Symbol`. The functions with these words take arguments of

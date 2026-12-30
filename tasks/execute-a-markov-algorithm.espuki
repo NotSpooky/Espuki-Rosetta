@@ -21,12 +21,12 @@ Struct [$pattern (List of Char), $replacement (List of Char), $isLast Boolean] �
 Struct [$lineNumber NaturalNumber, $line U8String] → SyntaxProblem.
 
 # The rules of a ruleset in their order, or the first line that is wrong.
-core {reading} Type {Result of (List of Rule) or SyntaxProblem}.
+The {reading} Type {Result of (List of Rule) or SyntaxProblem}.
 
-core {Char $character is whitespace} Boolean {[Char of " ", Char of "\t"] contains character}.
+The {Char $character is whitespace} Boolean {[Char of " ", Char of "\t"] contains character}.
 
 # The rule of a line, or nothing when it has no `->` between whitespace. Patterns and replacements can also have `->`.
-core {rule in U8String $line} Rule? {
+The {rule in U8String $line} Rule? {
   (List of Char) of line → characters.
   first of (positions of ((List of Char) of "->") in characters) where {
     _ → arrow.
@@ -46,9 +46,9 @@ core {rule in U8String $line} Rule? {
   ]
 }.
 
-core {Char? $character is some whitespace} Boolean {character match [$none {false}, $some {_ is whitespace}]}.
+The {Char? $character is some whitespace} Boolean {character match [$none {false}, $some {_ is whitespace}]}.
 
-core {rules in U8String $ruleset} reading {
+The {rules in U8String $ruleset} reading {
   ruleset split by "\n"; numbered; keep {
     (_ $item) → line.
     not ((line equals "") or (line starts with "#"))
@@ -72,7 +72,7 @@ core {rules in U8String $ruleset} reading {
 }.
 
 # The text that the rules give. As any program, some rules never end.
-core {(List of Char) $text rewritten by (List of Rule) $rules} (List of Char) {
+The {(List of Char) $text rewritten by (List of Rule) $rules} (List of Char) {
   first of rules where {(position of (_ $pattern) in text) has a value}; match [
     $none {text},
     $some {
@@ -84,7 +84,7 @@ core {(List of Char) $text rewritten by (List of Rule) $rules} (List of Char) {
   ]
 }.
 
-core {result of U8String $ruleset on U8String $text} U8String {
+The {result of U8String $ruleset on U8String $text} U8String {
   rules in ruleset; match [
     $succeeded {U8String of (((List of Char) of text) rewritten by _)},
     $failed {
@@ -95,7 +95,7 @@ core {result of U8String $ruleset on U8String $text} U8String {
 
 Struct [$ruleset U8String, $text U8String] → Example.
 
-core {examples} (List of Example) {
+The {examples} (List of Example) {
   [
     Example [
       $ruleset ([
@@ -198,8 +198,8 @@ core {examples} (List of Example) {
   ]
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   examples; map {[_ $text, "\n  -> ", result of (_ $ruleset) on (_ $text)] separated by ""}; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

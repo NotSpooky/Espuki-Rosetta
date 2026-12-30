@@ -1,4 +1,4 @@
 Struct [$first U8String, $second U8String] → Pair.
-core {seconds of (List of Pair) $pairs} U8String {pairs map {_ $second}; separated by ","}.
-core {report} TerminalText {TerminalText of (seconds of [[$first "a", $second "b"], [$first "c", $second "d"]])}.
-shell {main} Nothing {print (report)}.
+The {seconds of (List of Pair) $pairs} U8String {pairs map {_ $second}; separated by ","}.
+The {report} TerminalText {TerminalText of (seconds of [[$first "a", $second "b"], [$first "c", $second "d"]])}.
+To {main} Nothing {print (report)}.

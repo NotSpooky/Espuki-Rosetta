@@ -7,7 +7,7 @@ Checked with a compressor and a decompressor in Python, for the texts of the tas
 Processor time for 20,000, 40,000 and 80,000 steps: 0.2, 0.9 and 3.4 s. With numbers as items: 0.00 s.
 
     Struct [$previous U8String, $items (List of U8String)] → Growth.
-    core {Growth $growth and NaturalNumber $number} Growth {
+    The {Growth $growth and NaturalNumber $number} Growth {
       (growth $items) at (number divided by 2) → found.
       growth with [$items ((growth $items) followed by [U8String of number])]; _ with [$previous found]
     }.
@@ -20,7 +20,7 @@ growth: 4 million bytes take 3.3 s, seven times as long. I did not find out why.
 ## Defect at commit 6a311d2, fixed in 62c5182: a fold that carries an optional struct copies its lists
 50,000 and 100,000 items take 0.5 and 2.2 s. The same fold without the optional takes 0.002 s for 100,000.
 
-    core {Growth $growth and NaturalNumber $number} Growth? {growth with [$items ((growth $items) followed by [number])]}.
+    The {Growth $growth and NaturalNumber $number} Growth? {growth with [$items ((growth $items) followed by [number])]}.
     ... fold from ((Growth?) [$some start]) {
       _ → step.
       (step $accumulated) match [$none {nothing}, $some {_ and (step $item)}]

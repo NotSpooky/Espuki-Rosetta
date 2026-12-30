@@ -5,7 +5,7 @@
 
 import "algorithms" only [{_ taken while _}].
 
-core {
+The {
   numbers from NaturalNumber $first up to NaturalNumber $limit by NaturalNumber $step
 } (List of NaturalNumber) {
   (limit less than first) match [
@@ -17,7 +17,7 @@ core {
 }.
 
 # Crosses out the multiples of each number that is still a candidate when its turn comes, which makes it a prime.
-core {
+The {
   sieve of (List of NaturalNumber) $numbers up to NaturalNumber $limit crossing one of every NaturalNumber $stride multiples
 } (List of NaturalNumber) {
   # Whether each number, from 0 to the limit, is not crossed out.
@@ -36,12 +36,12 @@ core {
   numbers keep {left at _}
 }.
 
-core {primes up to NaturalNumber $limit} (List of NaturalNumber) {
+The {primes up to NaturalNumber $limit} (List of NaturalNumber) {
   sieve of (numbers from 2 up to limit by 1) up to limit crossing one of every 1 multiples
 }.
 
 # The same sieve on the odd numbers. An odd prime only crosses out its odd multiples, which are every second one.
-core {primes without even numbers up to NaturalNumber $limit} (List of NaturalNumber) {
+The {primes without even numbers up to NaturalNumber $limit} (List of NaturalNumber) {
   (limit less than 2) match [
     $true {[]},
     $false {
@@ -50,7 +50,7 @@ core {primes without even numbers up to NaturalNumber $limit} (List of NaturalNu
   ]
 }.
 
-core {report on NaturalNumber $few and NaturalNumber $many} TerminalText {
+The {report on NaturalNumber $few and NaturalNumber $many} TerminalText {
   primes up to many → primes.
   assert (primes equals (primes without even numbers up to many)) because "Both versions find the same primes.".
   [
@@ -64,4 +64,4 @@ core {report on NaturalNumber $few and NaturalNumber $many} TerminalText {
   ] separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print (report on 100 and 1000000)}.
+To {main} Nothing {print (report on 100 and 1000000)}.

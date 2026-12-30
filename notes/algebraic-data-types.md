@@ -12,7 +12,7 @@ from the root to an empty tree and checks the colors, the count of black nodes a
    ```text
    Sum [$red Nothing, $black Nothing] → Color.
    Sum [$empty Nothing, $node (Struct [$color Color, $left Tree])] → Tree.
-   core {Tree $tree starts red} Boolean {tree match [$node [$color [$red], $left _] {true}, $empty {false}]}.
+   The {Tree $tree starts red} Boolean {tree match [$node [$color [$red], $left _] {true}, $empty {false}]}.
    ```
 
    The error is "`_` has no value here", with a suggestion to write `_ → received` first, which does not help. It could
@@ -22,10 +22,10 @@ from the root to an empty tree and checks the colors, the count of black nodes a
 2. **A parametrized type cannot hold itself**, so the tree only holds Integer values:
 
    ```text
-   core {Tree of Type $itemType} Type {
+   The {Tree of Type $itemType} Type {
      Sum [$empty Nothing, $node (Struct [$item itemType, $left (Tree of itemType), $right (Tree of itemType)])]
    }.
-   core {start} (Tree of Integer) {(Tree of Integer) [$empty (nothing)]}.
+   The {start} (Tree of Integer) {(Tree of Integer) [$empty (nothing)]}.
    ```
 
    The error is "At most 100000 calls can run one inside another". It is loud, but it does not say that the type is the

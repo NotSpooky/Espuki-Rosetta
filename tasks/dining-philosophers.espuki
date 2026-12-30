@@ -15,13 +15,13 @@ Exclusive of (Struct [$number NaturalNumber]) → Fork.
 # The numbers of the forks in the order in which the philosopher takes them.
 Struct [$name U8String, $firstFork NaturalNumber, $secondFork NaturalNumber] → Philosopher.
 
-core {names} (List of U8String) {["Aristotle", "Kant", "Spinoza", "Marx", "Russell"]}.
+The {names} (List of U8String) {["Aristotle", "Kant", "Spinoza", "Marx", "Russell"]}.
 
-core {fork NaturalNumber $number} Fork {Fork [$number number]}.
+The {fork NaturalNumber $number} Fork {Fork [$number number]}.
 
-core {fork numbers for (List of Philosopher) $philosophers} (List of NaturalNumber) {philosophers numbered; map {_ $index}}.
+The {fork numbers for (List of Philosopher) $philosophers} (List of NaturalNumber) {philosophers numbered; map {_ $index}}.
 
-core {philosophers who take the left fork first} (List of Philosopher) {
+The {philosophers who take the left fork first} (List of Philosopher) {
   names numbered; map {
     _ → seat.
     remainder of ((seat $index) plus 1)! divided by (length of names) → right.
@@ -29,7 +29,7 @@ core {philosophers who take the left fork first} (List of Philosopher) {
   }
 }.
 
-core {philosophers who take the lower fork first} (List of Philosopher) {
+The {philosophers who take the lower fork first} (List of Philosopher) {
   (philosophers who take the left fork first) map {
     _ → philosopher.
     sorted [philosopher $firstFork, philosopher $secondFork] → forks.
@@ -37,22 +37,22 @@ core {philosophers who take the lower fork first} (List of Philosopher) {
   }
 }.
 
-core {NaturalNumber $eaten reaches NaturalNumber $meals} Boolean {eaten at least meals}.
+The {NaturalNumber $eaten reaches NaturalNumber $meals} Boolean {eaten at least meals}.
 
-core {next after NaturalNumber $number} NaturalNumber {(number plus 1)!}.
+The {next after NaturalNumber $number} NaturalNumber {(number plus 1)!}.
 
 # A few milliseconds from a random byte.
-core {pause from (List of (Bounded [$minimum 0, $maximum 255])) $bytes} (Result of NaturalNumber) {[$succeeded (NaturalNumber of (remainder of (bytes at 0) divided by 4))]}.
+The {pause from (List of (Bounded [$minimum 0, $maximum 255])) $bytes} (Result of NaturalNumber) {[$succeeded (NaturalNumber of (remainder of (bytes at 0) divided by 4))]}.
 
 input {random pause} (Result of NaturalNumber) {pause from (1 random bytes)}.
 
-shell {spend some time} Nothing {
+To {spend some time} Nothing {
   (random pause) match [$failed {throw (_ $message)}, $succeeded {wait _ milliseconds}]
 }.
 
 # The place of a fork on the table is a queue, which gives the fork to one philosopher at a time. The others wait
 # until the fork is back, which also happens when something cancels the work.
-shell {
+To {
   with the fork of (Queue of Fork) $place run (ShellBlock [$input Nothing, $result Nothing]) $work
 } Nothing {
   (take from place) match [
@@ -65,7 +65,7 @@ shell {
 }.
 
 # Eats and thinks until the philosopher had all the meals, and gives their number.
-shell {
+To {
   Philosopher $philosopher eats NaturalNumber $meals meals at (List of (Queue of Fork)) $places after NaturalNumber $eaten
 } NaturalNumber {
   (eaten reaches meals) match [
@@ -82,13 +82,13 @@ shell {
   ]
 }.
 
-shell {place with Fork $fork} (Queue of Fork) {
+To {place with Fork $fork} (Queue of Fork) {
   queue Fork → place.
   put fork in place.
   place
 }.
 
-core {
+The {
   report on (List of Philosopher) $philosophers who (List of (Result of NaturalNumber or Exception)) $dinners leaving (List of Fork?) $forks
 } TerminalText {
   (philosophers paired with dinners) map {
@@ -103,7 +103,7 @@ core {
   TerminalText of ((lines followed by [["  Forks on the table at the end: ", U8String of left] separated by ""]) separated by "\n")
 }.
 
-shell {
+To {
   dinner of (List of Philosopher) $philosophers for at most NaturalNumber $limit milliseconds
 } Nothing {
   await (all of ((fork numbers for philosophers) map async {place with (fork _)})) → places.
@@ -123,7 +123,7 @@ shell {
   print (report on philosophers who outcomes leaving forks)
 }.
 
-shell {main} Nothing {
+To {main} Nothing {
   print (TerminalText of "Everyone takes the left fork first:").
   dinner of (philosophers who take the left fork first) for at most 200 milliseconds.
   print (TerminalText of "Everyone takes the fork with the lower number first:").

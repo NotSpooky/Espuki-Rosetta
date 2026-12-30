@@ -12,7 +12,7 @@ We also wrote the grouping by hand, with a fold that adds each group to a text. 
 the version above. This is enough to repeat it:
 
 ```text
-core {built NaturalNumber $size} U8String {(0 until size) fold from "" {(_ $accumulated) joined with "ab"}}.
+The {built NaturalNumber $size} U8String {(0 until size) fold from "" {(_ $accumulated) joined with "ab"}}.
 ```
 
 It takes 1.07 s for 200,000 turns and 4.8 s for 400,000, so the time grows with the square. The same fold with `followed by ["ab"]`
@@ -28,7 +28,7 @@ of 1,000,000 steps. The same call in a core function gets a note that says so. T
 ## Defect or missing: `map` with a block on constants in shell code
 
 ```text
-shell {main} Nothing {print (TerminalText of (["a", "bc"] map {U8String of (length of _)}; separated by " "))}.
+To {main} Nothing {print (TerminalText of (["a", "bc"] map {U8String of (length of _)}; separated by " "))}.
 ```
 
 It gives the same error, although every value is known at compile time and `["a", "b"] separated by ""` is accepted there.

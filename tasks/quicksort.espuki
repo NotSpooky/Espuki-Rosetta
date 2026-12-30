@@ -4,7 +4,7 @@
 # it, sort both parts the same way, and join them around the pivot. It works for any type whose values have an order.
 
 # The pivot is the middle item, so a list that is already in order divides into equal parts.
-core {quicksorted (List of (Ordered $itemType)) $items} (List of itemType) {
+The {quicksorted (List of (Ordered $itemType)) $items} (List of itemType) {
   ((length of items) at most 1) match [
     $true {items},
     $false {
@@ -21,9 +21,9 @@ core {quicksorted (List of (Ordered $itemType)) $items} (List of itemType) {
 # A type of this program with an order of its own, by age.
 Struct [$name U8String, $age NaturalNumber] → Person.
 
-core {Person $first less than Person $second} Boolean {(first $age) less than (second $age)}.
+The {Person $first less than Person $second} Boolean {(first $age) less than (second $age)}.
 
-core {report} TerminalText {
+The {report} TerminalText {
   quicksorted [4, 65, 2, -31, 0, 99, 2, 83, 782, 1] → numbers.
   quicksorted ["pear", "fig", "apple", "Kiwi", "fig", "banana"] → words.
   quicksorted [
@@ -38,4 +38,4 @@ core {report} TerminalText {
   ] separated by "\n")
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

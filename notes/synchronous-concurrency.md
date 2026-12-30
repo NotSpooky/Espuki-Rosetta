@@ -13,8 +13,8 @@ It does not use the name `input.txt`, because that could replace a file of the p
   itself with `list without first 1`:
 
   ```text
-  core {rest of (List of Integer) $list} (List of Integer) {list without first 1}.
-  shell {send (List of Integer) $list to (Queue of Integer) $target} Nothing {
+  The {rest of (List of Integer) $list} (List of Integer) {list without first 1}.
+  To {send (List of Integer) $list to (Queue of Integer) $target} Nothing {
     (first of list) match [$none {nothing}, $some {put _ in target. send (rest of list) to target}]
   }.
   ```

@@ -9,7 +9,7 @@ mine, and I wrote its result by hand. The other programs are in `files/execute-a
   `"A -> apple` and `B -> bag"` on two lines, but the usual form is `"A -> apple\nB -> bag"`, so a ruleset would be one
   very long line. I wrote each ruleset as a list of lines with `separated by "\n"`.
 - An error blames the wrong thing when a type function has a word with the name of a parameter. In
-  `core {rules in U8String $ruleset} (parsed ruleset) {...}`, with `core {parsed ruleset} Type {...}`, the definition has
+  `The {rules in U8String $ruleset} (parsed ruleset) {...}`, with `The {parsed ruleset} Type {...}`, the definition has
   no error. Its caller gets "`rules in U8String` needs the value of `ruleset` while the program is compiled". I renamed
   the function to `reading`.
 

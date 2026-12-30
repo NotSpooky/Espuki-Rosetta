@@ -17,7 +17,7 @@ for the next one, so its time grows with the square of their number, and it list
 ## Defect in the documents
 **`espuki guide` lists `Set of T` among the basic types, and it does not exist**: "There is no type named Set."
 ```text
-core {names} (Set of U8String) {(Set of U8String) of ["b", "a", "b"]}.
+The {names} (Set of U8String) {(Set of U8String) of ["b", "a", "b"]}.
 ```
 The solution uses `Map [$key U8String, $value Nothing]`, which reads worse: adding an item is `with name as (nothing)`, and
 asking for it is `(members at name) has a value`.

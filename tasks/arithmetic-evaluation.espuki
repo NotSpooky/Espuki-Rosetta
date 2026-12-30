@@ -36,20 +36,20 @@ Struct [$cause Cause, $position NaturalNumber] → Problem.
 Struct [$tree Expression, $next NaturalNumber] → Parsed.
 
 # The type of a value that a problem can take the place of.
-core {attempt of Type $valueType} Type {Result of valueType or Problem}.
+The {attempt of Type $valueType} Type {Result of valueType or Problem}.
 
 # Goes on with a valid value, or keeps the problem.
-core {
+The {
   (Result of (Type $from) or Problem) $result then (Block [$input from, $result (Result of (Type $to) or Problem)]) $next
 } (Result of to or Problem) {result match [$succeeded {next of _}, $failed {[$failed _]}]}.
 
-core {Char $character is in a number} Boolean {
+The {Char $character is in a number} Boolean {
   ((character at least "0") and (character at most "9")) or (character equals ".")
 }.
 
-core {no Type $wanted because Cause $cause at NaturalNumber $position} (attempt of wanted) {(attempt of wanted) [$failed (Problem [$cause cause, $position position])]}.
+The {no Type $wanted because Cause $cause at NaturalNumber $position} (attempt of wanted) {(attempt of wanted) [$failed (Problem [$cause cause, $position position])]}.
 
-core {tokens of U8String $text} (List of Token) {
+The {tokens of U8String $text} (List of Token) {
   ((List of Char) of text) numbered → characters.
   runs of characters where {(((_ $first) $item) is in a number) and (((_ $second) $item) is in a number)} → parts.
   parts map {
@@ -58,7 +58,7 @@ core {tokens of U8String $text} (List of Token) {
   }; keep {not ((_ $text) equals " ")}; followed by [Token [$text "", $position (length of text)]]
 }.
 
-core {operator U8String $text} Operator? {
+The {operator U8String $text} Operator? {
   (Map [$key U8String, $value Operator]) of [
     [$key "+", $value (Operator [$add nothing])],
     [$key "-", $value (Operator [$subtract nothing])],
@@ -67,10 +67,10 @@ core {operator U8String $text} Operator? {
   ]; at text
 }.
 
-core {precedence of Operator $operator} NaturalNumber {operator match [[$add, $subtract] {1}, [$multiply, $divide] {2}]}.
+The {precedence of Operator $operator} NaturalNumber {operator match [[$add, $subtract] {1}, [$multiply, $divide] {2}]}.
 
 # The number or the expression in parentheses that starts at a token.
-core {operand in (List of Token) $tokens at NaturalNumber $start} (attempt of Parsed) {
+The {operand in (List of Token) $tokens at NaturalNumber $start} (attempt of Parsed) {
   tokens at start → token.
   ((token $text) equals "(") match [
     $true {
@@ -95,12 +95,12 @@ core {operand in (List of Token) $tokens at NaturalNumber $start} (attempt of Pa
 }.
 
 # The longest expression that starts at a token, whose operators outside parentheses have at least a precedence.
-core {
+The {
   expression in (List of Token) $tokens at NaturalNumber $start from precedence NaturalNumber $lowest
 } (attempt of Parsed) {operand in tokens at start; then {_ extended in tokens from precedence lowest}}.
 
 # An expression with the operators after it. Each one takes what is before it as its left side.
-core {
+The {
   Parsed $left extended in (List of Token) $tokens from precedence NaturalNumber $lowest
 } (attempt of Parsed) {
   tokens at (left $next) → token.
@@ -130,7 +130,7 @@ core {
   ]
 }.
 
-core {tree of U8String $text} (attempt of Expression) {
+The {tree of U8String $text} (attempt of Expression) {
   tokens of text → tokens.
   expression in tokens at 0 from precedence 1; then {
     _ → parsed.
@@ -142,7 +142,7 @@ core {tree of U8String $text} (attempt of Expression) {
   }
 }.
 
-core {value of Expression $tree} (attempt of Float64) {
+The {value of Expression $tree} (attempt of Float64) {
   tree match [
     $number {(attempt of Float64) [$succeeded _]},
     $operation {
@@ -155,7 +155,7 @@ core {value of Expression $tree} (attempt of Float64) {
   ]
 }.
 
-core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position} (attempt of Float64) {
+The {Float64 $left Operator $operator Float64 $right at NaturalNumber $position} (attempt of Float64) {
   ((operator equals (Operator [$divide nothing])) and (right equals 0.0)) match [
     $true {no Float64 because (Cause [$divisionByZero nothing]) at position},
     $false {
@@ -173,7 +173,7 @@ core {Float64 $left Operator $operator Float64 $right at NaturalNumber $position
 }.
 
 # A tree as text, with parentheses around each operation.
-core {shown Expression $tree} U8String {
+The {shown Expression $tree} U8String {
   tree match [
     $number {U8String of _},
     $operation {
@@ -184,7 +184,7 @@ core {shown Expression $tree} U8String {
   ]
 }.
 
-core {explanation of Cause $cause} U8String {
+The {explanation of Cause $cause} U8String {
   cause match [
     $operandMissing {"a number or `(` goes here"},
     $operatorMissing {"an operator goes here"},
@@ -195,7 +195,7 @@ core {explanation of Cause $cause} U8String {
 }.
 
 # The tree and the value of an expression, or a mark below the place of its problem.
-core {report on U8String $text} U8String {
+The {report on U8String $text} U8String {
   tree of text; then {
     _ → tree.
     value of tree; then {
@@ -211,7 +211,7 @@ core {report on U8String $text} U8String {
   [text, result] separated by "\n"
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   [
     "(1+3)*7",
     "1 + 2 * 3 - 4 / 5",
@@ -227,4 +227,4 @@ core {report} TerminalText {
   ] map {report on _}; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

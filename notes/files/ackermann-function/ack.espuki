@@ -1,4 +1,4 @@
-core {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
+The {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
   (m equals 0) match [
     $true {n plus 1},
     $false {
@@ -9,7 +9,7 @@ core {ackermann of NaturalNumber $m and LargeInteger $n} LargeInteger {
     }
   ]
 }.
-core {small of NaturalNumber $m and NaturalNumber $n} NaturalNumber {
+The {small of NaturalNumber $m and NaturalNumber $n} NaturalNumber {
   (m equals 0) match [
     $true {(n plus 1)!},
     $false {
@@ -20,14 +20,14 @@ core {small of NaturalNumber $m and NaturalNumber $n} NaturalNumber {
     }
   ]
 }.
-core {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
+The {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
   (Result of (List of NaturalNumber)) [$succeeded (arguments map {(NaturalNumber from _)!})]
 }.
 input {numbers} (Result of (List of NaturalNumber)) {program arguments; numbers in _}.
-core {report (List of NaturalNumber) $numbers} TerminalText {
+The {report (List of NaturalNumber) $numbers} TerminalText {
   ((numbers at 0) equals 0) match [
     $true {U8String of (ackermann of (numbers at 1) and (LargeInteger of (numbers at 2)))},
     $false {U8String of (small of (numbers at 1) and (numbers at 2))}
   ]; TerminalText of _
 }.
-shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.
+To {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

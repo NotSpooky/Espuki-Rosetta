@@ -13,7 +13,7 @@ Defects:
 
 - `(Grid?) of grid` fails with `There is no conversion from Grid to Grid?.`, but `(Integer?) of number` works, and so does
   `grid → (Grid?) name`. It happens with any named struct type:
-  `Struct [$a Integer] → J. core {t} J? {J [$a 1] → j. (J?) of j}.` I wrote `(Grid?) [$some (empty grid)]`.
+  `Struct [$a Integer] → J. The {t} J? {J [$a 1] → j. (J?) of j}.` I wrote `(Grid?) [$some (empty grid)]`.
 - `U8String of [letter]` fails with `There is no conversion from [Char] to U8String.` when `letter` is a Char, but
   `U8String of ((List of Char) of [letter])` works. The type `[Char]` in the message is not one that code can write.
   Here `U8String of letter` was enough.
@@ -31,5 +31,5 @@ Missing:
   be a map. For Sudoku a map from places to digits is good anyway.
 
 Hard to find in the documents: a name for a type that stays equal to it. `Bounded [...] → Digit` makes a new type that needs
-conversions for arithmetic. A function without parameters, `core {digit} Type {Bounded [...]}`, gives the short name that I
+conversions for arithmetic. A function without parameters, `The {digit} Type {Bounded [...]}`, gives the short name that I
 wanted, with parentheses in each use: `(digit)`.

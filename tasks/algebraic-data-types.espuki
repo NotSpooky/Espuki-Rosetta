@@ -14,17 +14,17 @@ Sum [$empty Nothing, $node Node] → Tree.
 
 Struct [$color Color, $left Tree, $number Integer, $right Tree] → Node.
 
-core {red} Color {Color [$red nothing]}.
+The {red} Color {Color [$red nothing]}.
 
-core {black} Color {Color [$black nothing]}.
+The {black} Color {Color [$black nothing]}.
 
-core {empty tree} Tree {Tree [$empty nothing]}.
+The {empty tree} Tree {Tree [$empty nothing]}.
 
-core {
+The {
   tree with Color $color and Tree $left before Integer $number before Tree $right
 } Tree {Tree [$node (Node [$color color, $left left, $number number, $right right])]}.
 
-core {red node of Tree $tree} Node? {
+The {red node of Tree $tree} Node? {
   tree match [
     $empty {nothing},
     $node {
@@ -35,10 +35,10 @@ core {red node of Tree $tree} Node? {
 }.
 
 # The rest of a pattern, for a value whose first part can match or not.
-core {((Type $from)?) $matched then (Block [$input from, $result Tree?]) $rest} Tree? {matched match [$none {nothing}, $some {rest of _}]}.
+The {((Type $from)?) $matched then (Block [$input from, $result Tree?]) $rest} Tree? {matched match [$none {nothing}, $some {rest of _}]}.
 
 # Three numbers and the four trees around them, in order, as a red node over two black ones.
-core {
+The {
   Tree $first before Integer $low before Tree $second before Integer $middle before Tree $third before Integer $high before Tree $fourth
 } Tree? {
   tree with black and first before low before second → left.
@@ -48,7 +48,7 @@ core {
 
 # A tree with a black root. An insertion can leave a red child with a red child of its own below it, in four places.
 # All of them become the same tree.
-core {balanced Tree $left before Integer $number before Tree $right} Tree {
+The {balanced Tree $left before Integer $number before Tree $right} Tree {
   [
     (red node of left) then {
       _ → child.
@@ -84,7 +84,7 @@ core {balanced Tree $left before Integer $number before Tree $right} Tree {
   }
 }.
 
-core {rebuilt Node $node with Tree $left and Tree $right} Tree {
+The {rebuilt Node $node with Tree $left and Tree $right} Tree {
   (node $color) match [
     $red {tree with red and left before (node $number) before right},
     $black {balanced left before (node $number) before right}
@@ -92,7 +92,7 @@ core {rebuilt Node $node with Tree $left and Tree $right} Tree {
 }.
 
 # The tree with a new red node for the number. Its root can be a red node with a red child.
-core {Integer $number below Tree $tree} Tree {
+The {Integer $number below Tree $tree} Tree {
   tree match [
     $empty {tree with red and tree before number before tree},
     $node {
@@ -107,18 +107,18 @@ core {Integer $number below Tree $tree} Tree {
 }.
 
 # A black root ends the insertion: it adds one black node to every way at once.
-core {insert Integer $number into Tree $tree} Tree {
+The {insert Integer $number into Tree $tree} Tree {
   (number below tree) match [$empty {empty tree}, $node {Tree [$node (_ with [$color black])]}]
 }.
 
-core {tree of (List of Integer) $numbers} Tree {
+The {tree of (List of Integer) $numbers} Tree {
   numbers fold from (empty tree) {
     _ → step.
     insert (step $item) into (step $accumulated)
   }
 }.
 
-core {numbers in Tree $tree} (List of Integer) {
+The {numbers in Tree $tree} (List of Integer) {
   tree match [
     $empty {[]},
     $node {
@@ -128,7 +128,7 @@ core {numbers in Tree $tree} (List of Integer) {
   ]
 }.
 
-core {levels of Tree $tree} NaturalNumber {
+The {levels of Tree $tree} NaturalNumber {
   tree match [
     $empty {0},
     $node {
@@ -139,7 +139,7 @@ core {levels of Tree $tree} NaturalNumber {
 }.
 
 # How many black nodes each way down has, or nothing when the tree breaks a rule of the colors.
-core {black levels of Tree $tree} NaturalNumber? {
+The {black levels of Tree $tree} NaturalNumber? {
   tree match [
     $empty {0},
     $node {
@@ -161,7 +161,7 @@ core {black levels of Tree $tree} NaturalNumber? {
   ]
 }.
 
-core {drawing of Tree $tree after U8String $indentation} (List of U8String) {
+The {drawing of Tree $tree after U8String $indentation} (List of U8String) {
   tree match [
     $empty {[]},
     $node {
@@ -177,7 +177,7 @@ core {drawing of Tree $tree after U8String $indentation} (List of U8String) {
   ]
 }.
 
-core {summary of (List of Integer) $numbers} U8String {
+The {summary of (List of Integer) $numbers} U8String {
   tree of numbers → tree.
   numbers in tree → ordered.
   [
@@ -194,7 +194,7 @@ core {summary of (List of Integer) $numbers} U8String {
   ] separated by ""
 }.
 
-core {report} TerminalText {
+The {report} TerminalText {
   # Each number up to 10,006 once, in an order that looks random, since 10,007 is prime.
   ((Integer of 1) through 10006) map {(remainder of (_ times 1234)! divided by 10007)} → mixed.
   [
@@ -210,4 +210,4 @@ core {report} TerminalText {
   ]; flattened _; separated by "\n"; TerminalText of _
 }.
 
-shell {main} Nothing {print report}.
+To {main} Nothing {print report}.

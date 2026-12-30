@@ -13,8 +13,8 @@ lower number first, all five must have their 10 meals. The table must have 5 for
    or `race of _`, in the interpreter and in native programs:
 
    ```text
-   shell {sleep} Nothing {wait 60_000 milliseconds}.
-   shell {main} Nothing {
+   To {sleep} Nothing {wait 60_000 milliseconds}.
+   To {main} Nothing {
      [1, 2] map async {sleep} → sleepers.
      all of sleepers → everyone.
      cancel everyone.

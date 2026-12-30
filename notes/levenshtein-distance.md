@@ -15,7 +15,7 @@ We wanted a name for the type of a row:
 
 ```text
 List of NaturalNumber → Distances.
-core {grown Distances $row} Distances {row followed by [1]}.
+The {grown Distances $row} Distances {row followed by [1]}.
 ```
 
 Error: "Both lists must have the same type, but the first is a Distances and the second a List of Integer."
@@ -28,8 +28,8 @@ We wanted a table of examples, `[[$source "kitten", $target "sitting"], ...]`, g
 
 ```text
 Struct [$first U8String, $second U8String] → Pair.
-core {seconds of (List of Pair) $pairs} U8String {pairs map {_ $second}; separated by ","}.
-core {report} TerminalText {TerminalText of (seconds of [[$first "a", $second "b"], [$first "c", $second "d"]])}.
+The {seconds of (List of Pair) $pairs} U8String {pairs map {_ $second}; separated by ","}.
+The {report} TerminalText {TerminalText of (seconds of [[$first "a", $second "b"], [$first "c", $second "d"]])}.
 ```
 
 Error: "No function matches `seconds of [[$first TextLiteral, ...". Writing `Pair` before each item works. We call a function

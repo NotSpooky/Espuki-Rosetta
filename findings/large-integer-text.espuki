@@ -1,4 +1,4 @@
-core {LargeInteger $base to the power NaturalNumber $exponent} LargeInteger {
+The {LargeInteger $base to the power NaturalNumber $exponent} LargeInteger {
   (exponent equals 0) match [
     $true {1},
     $false {
@@ -8,11 +8,11 @@ core {LargeInteger $base to the power NaturalNumber $exponent} LargeInteger {
     }
   ]
 }.
-core {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
+The {numbers in (List of U8String) $arguments} (Result of (List of NaturalNumber)) {
   (Result of (List of NaturalNumber)) [$succeeded (arguments map {(NaturalNumber from _)!})]
 }.
 input {numbers} (Result of (List of NaturalNumber)) {program arguments; numbers in _}.
-core {report (List of NaturalNumber) $numbers} TerminalText {
+The {report (List of NaturalNumber) $numbers} TerminalText {
   (LargeInteger of 5) to the power (numbers at 1) → large.
   [
     {U8String of (remainder of large divided by 1000007)},
@@ -22,4 +22,4 @@ core {report (List of NaturalNumber) $numbers} TerminalText {
   ] → (List of (Block [$input Nothing, $result U8String])) operations.
   TerminalText of ((operations at (numbers at 0)) of (nothing))
 }.
-shell {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.
+To {main} Nothing {numbers; match [$succeeded {print (report _)}, $failed {throw (_ $message)}]}.

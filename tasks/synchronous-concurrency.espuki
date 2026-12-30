@@ -14,29 +14,29 @@ import "streams".
 
 Sum [$line U8String, $countRequest (Deferred of NaturalNumber)] → Message.
 
-core {line message U8String $line} Message {Message [$line line]}.
+The {line message U8String $line} Message {Message [$line line]}.
 
-core {count request answered in (Deferred of NaturalNumber) $answer} Message {Message [$countRequest answer]}.
+The {count request answered in (Deferred of NaturalNumber) $answer} Message {Message [$countRequest answer]}.
 
-core {next after NaturalNumber $count} NaturalNumber {(count plus 1)!}.
+The {next after NaturalNumber $count} NaturalNumber {(count plus 1)!}.
 
-core {shown U8String $line} TerminalText {TerminalText of line}.
+The {shown U8String $line} TerminalText {TerminalText of line}.
 
-core {count report NaturalNumber $count} TerminalText {TerminalText of ("Lines printed: " joined with (U8String of count))}.
+The {count report NaturalNumber $count} TerminalText {TerminalText of ("Lines printed: " joined with (U8String of count))}.
 
-core {sample text} U8String {
+The {sample text} U8String {
   "The first line\nThe second line\n\nThe line after an empty one\nThe last line\n"
 }.
 
 # A line break ends each line, so the text after the last one is not a line when it is empty.
-core {lines of U8String $text} (List of U8String) {
+The {lines of U8String $text} (List of U8String) {
   text split by "\n" → parts.
   ((last of parts) equals "") match [$true {parts without last 1}, $false {parts}]
 }.
 
 input {lines of the file FilePath $path} (Result of (List of U8String) or SystemError) {read file path; then {succeeded with (lines of _)}}.
 
-shell {send (List of U8String) $lines to (Queue of Message) $messages} Nothing {
+To {send (List of U8String) $lines to (Queue of Message) $messages} Nothing {
   (first of lines) match [
     $none {nothing},
     $some {
@@ -46,10 +46,10 @@ shell {send (List of U8String) $lines to (Queue of Message) $messages} Nothing {
   ]
 }.
 
-core {rest of (List of U8String) $lines} (List of U8String) {lines without first 1}.
+The {rest of (List of U8String) $lines} (List of U8String) {lines without first 1}.
 
 # The reading unit. It closes the queue also when it fails, so the printing unit always ends.
-shell {read FilePath $path sending to (Queue of Message) $messages} Nothing {
+To {read FilePath $path sending to (Queue of Message) $messages} Nothing {
   try {
     (lines of the file path) match [$failed {throw (message of _)}, $succeeded {send _ to messages}].
     deferred NaturalNumber → answer.
@@ -59,7 +59,7 @@ shell {read FilePath $path sending to (Queue of Message) $messages} Nothing {
 }.
 
 # The printing unit, which ends when the queue closes.
-shell {print the lines from (Queue of Message) $messages after NaturalNumber $count} Nothing {
+To {print the lines from (Queue of Message) $messages after NaturalNumber $count} Nothing {
   (take from messages) match [
     $none {nothing},
     $some {
@@ -77,7 +77,7 @@ shell {print the lines from (Queue of Message) $messages after NaturalNumber $co
   ]
 }.
 
-core {temporary path from Integer $time} (Result of FilePath) {
+The {temporary path from Integer $time} (Result of FilePath) {
   [
     $succeeded (FilePath of (["/tmp/synchronous-concurrency-", U8String of time, "-input.txt"] separated by ""))
   ]
@@ -85,7 +85,7 @@ core {temporary path from Integer $time} (Result of FilePath) {
 
 input {temporary path} (Result of FilePath) {temporary path from (current time in nanoseconds)}.
 
-shell {main} Nothing {
+To {main} Nothing {
   (temporary path) match [$failed {throw (_ $message)}, $succeeded {_}] → path.
   try {
     write (sample text) to file path; match [$failed {throw (message of _)}, $succeeded {nothing}].
